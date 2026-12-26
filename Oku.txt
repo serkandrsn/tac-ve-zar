@@ -1,0 +1,25 @@
+v2.8 • Oda sistemi
+
+Yalnızca kendi bilgisayarında denemek için Node.js 22 veya üstünü kullan. ZIP dosyasını çıkarıp Baslat.cmd çalıştır ve http://127.0.0.1:8080 adresini iki ayrı sekmede aç. Sunucu penceresini kapatınca odalar silinir.
+
+Oda ayarlarından adını, simgeni, isteğe bağlı şifreni ve hamle süresini seç. Özel Masa üzerinden harita, mod ve bot sayısını belirleyebilirsin. Diğer sekmede kodla katıl. Şifre varsa önce Oda ayarlarına gir. Her oyuncu Hazırım seçtiğinde maç başlar. Şifre davet bağlantısına eklenmez.
+
+Süre seçim aşaması başına işler. Süre dolunca bilgisayar o kararı verir. 30 saniye yanıt gelmezse bot geçici olarak devralır. Aynı sekmede bağlantı dönünce kontrol geri gelir. Sekmeyi kapatma, gerekirse yenile. Herkesin bağlantısı kesilirse oyun bekler. Bir saat hareketsiz kalan oda silinir. Sohbet son 50 mesajı saklar.
+
+Baslat.cmd yalnızca bu bilgisayarda çalışır. Aşağıdaki yerel ağ seçeneği farklı cihazlara erişim verir. İnternete yayın yapılmaz.
+
+TAÇ VE ZAR  •  v2.8
+
+TacVeZar-v28.html dosyasını tarayıcıda açın. Aynı cihazda veya bilgisayara karşı çevrimdışı oynayabilirsiniz. v2.1 kayıtları ayrı tutulur.
+
+Yeni haritalar için Özel Masa'da Harita düğmesine dokunun. Büyülü Orman, Lav Krallığı, Donmuş Kuzey ve Kayıp Çöl, 42 kareli tahtada farklı sayıda mülk ve canavar, özel bosslar ve sekiz özel kare sunar. Oyuncu sayısı botları içerir.
+
+Kahramanınızın yetenek menüsünde her seviyede bir puan harcayın. İlk dal sınıfın özel yeteneğini güçlendirir, ikinci dal ilk darbede kalkan verir. Savaşta sınıf yeteneği ve özel vuruş ayrı ayrı 140 altındır. Sınıf yeteneği sonraki saldırıda uygulanır. Savaş raporları olay günlüğünde görünür.
+
+Temel ekipmanların yanında Donanım menüsünden beş yuvayı yönetin. Aynı setten iki parça +4 hasar verir. Lanetli parça takılıyken her sırada 3 can kaybedersiniz. Eşyayı satmak veya takas etmek için çıkarın. Takas için diğer oyuncunun da çıkarılmış bir eşyası olmalı.
+
+Banka ve inşaat menüsünde kredi, ipotek, sabotaj ve geliştirme bulunur. 300 altın kredi 6 taksitte 360 altın olarak geri ödenir. İpotekli mülk kira ve bölge bonusu vermez. Ödenmemiş borçlar puan hesabından düşülür. Boş mülkte açık artırma 80 altından başlar. Ticaret menüsünde mülkü ve karşı tarafı seçerek takas teklif edin.
+
+4. ve 12. turlarda aktif bir dünya bossu yoksa Gölge Titanı belirir. Her sırada bir kez Titan düğmesiyle saldırabilirsiniz. Boss yenildiğinde her hasar puanı 3 altın getirir.
+
+Yerel ağ için ZIP'i çıkartın. Node.js 22 veya üstü kurulu bilgisayarda bu klasörde node server.cjs çalıştırın. Bilgisayarda http://localhost:8080 adresini açın. Aynı ağdaki diğer cihazın tarayıcısında bilgisayarın yerel IP adresini ve 8080 portunu kullanın. Oda oluşturun ve oda koduyla katılın. Sunucu yalnızca çalıştırıldığında yerel ağdan erişim sağlar. Odalar bellekte tutulur.
