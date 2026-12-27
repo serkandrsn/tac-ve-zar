@@ -1,6 +1,6 @@
-const html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 class Element{
- prepend(...x){this.children.unshift(...x)} getContext(){return {fillRect(){}}} children=[];style={};classList={toggle(){}}
+ prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
  replaceChildren(){this.children=[]}
  get childElementCount(){return this.children.length}
@@ -17,9 +17,11 @@ $('actions').children[1].onclick();$('actions').children[0].onclick()
 $('nick').value='Serkan';$('actions').children[0].onclick()
 if(!solo||s.t!==1)throw Error('solo')
 for(let n=0;n<1500&&s.phase!=='end';n++){
+ if(s.cue361){delete s.cue361;show()}
  if(s.move||s.f)(s.move||s.f).at=0
  if(s.t===1){aiTime=0;loop()}else send(computer(s)||'tick')
 }
+if(s.cue361){delete s.cue361;show()}
 if(s.phase!=='end')throw Error('stall')
 $('actions').firstChild.onclick()
 if(!solo||s.phase!=='class'||s.match!==2)throw Error('rematch')

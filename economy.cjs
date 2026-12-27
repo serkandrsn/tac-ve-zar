@@ -1,4 +1,4 @@
-const h=require('fs').readFileSync('TacVeZar-v28.html','utf8'),assert=require('assert/strict')
+const h=require('fs').readFileSync('TacVeZar-v362.html','utf8'),assert=require('assert/strict')
 const {game,act,rent,complete}=Function(h.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,rent,complete}')()
 for(let i of [0,1])for(let g of [0,139,140,400]){
  let s=game(),p=s.p[i];s.t=i;s.phase='move';s.move={at:0};s.die=1;s.tiles[p.pos+1]='canavar';p.g=g

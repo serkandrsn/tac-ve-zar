@@ -1,21 +1,24 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
-const html=fs.readFileSync(__dirname+'/TacVeZar-v28.html','utf8')
-const {game,act,computer}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer}')()
+const html=fs.readFileSync(__dirname+'/TacVeZar-v362.html','utf8')
+const {game,playAction,computer}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,playAction,computer}')()
 const rooms=new Map()
 const away=(r,i)=>Date.now()-r.seen[i]>30000
 function reset(r){r.until=r.seconds?Date.now()+r.seconds*1000:0}
 function step(r,k,i=r.s.t){
  let s=r.s,prev=JSON.stringify(s),who=s.t,phase=s.phase
- act(s,i,k)
+ if(s.cue361?.until>Date.now())return
+ playAction(s,i,k)
  if(JSON.stringify(s)!==prev){
  r.rev++
  if(s.t!==who||phase!==s.phase){reset(r);r.aiTime=Date.now()+800}
+ if(s.cue361){let gap=s.cue361.until-Date.now();if(r.until)r.until+=gap;r.aiTime=s.cue361.until+800}
  }
 }
 setInterval(()=>{for(let [id,r] of rooms){
  let s=r.s
  if(Date.now()-r.last>3600000){rooms.delete(id);continue}
  if(!s.ready||s.phase==='end'||r.seen.every((_,i)=>away(r,i)))continue
+ if(s.cue361?.until>Date.now())continue
  if(s.f||s.move)step(r,'tick')
  if(s.phase==='end')continue
  if((s.t>=s.humans||away(r,s.t)||r.until&&Date.now()>=r.until)&&Date.now()>=r.aiTime){
@@ -61,4 +64,4 @@ http.createServer(async(req,res)=>{
  res.setHeader('Content-Type','application/json')
  res.end(JSON.stringify({now:Date.now(),code,me,token:join?token:undefined,rev:r.rev,s:rev===r.rev&&!join?undefined:s,lobby}))
  }catch{fail('Bağlantı hatası')}
-}).listen(Number(process.env.PORT)||8080,process.env.HOST||'0.0.0.0',()=>console.log('Taç ve Zar v2.8 hazır'))
+}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v3.6.2 hazır'))

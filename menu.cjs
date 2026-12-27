@@ -1,6 +1,6 @@
-const html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 class Element{
- prepend(...x){this.children.unshift(...x)} getContext(){return {fillRect(){}}} children=[];style={};classList={toggle(){}}
+ prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
  replaceChildren(){this.children=[]}
  get childElementCount(){return this.children.length}
@@ -17,10 +17,10 @@ unlock();effect(140,70,.1);$('sound').onclick();effect(140,70,.1);if(plays!==1)t
 $('nick').value='Serkan';$('actions').children[2].onclick()
 $('nick').value='Ece';$('actions').children[3].onclick()
 if(s.names.join('/')!=='Serkan/Ece'||s.phase!=='roll')throw Error('name UI')
-s.beasts={};s.tiles.fill('canavar');send('roll');s.move.at=0;send('tick')
+s.beasts={};s.tiles.fill('canavar');send('roll');s.move.at=0;send('tick');s.cue361.until=0;show()
 for(let a=0;a<4;a++){s.f.at=0;send('tick')}
 if(!$('stats').innerHTML.includes('86/100')||$('hits').children.length!==s.events.length)throw Error('UI')
 $('filters').children[1].onclick()
-if($('hits').children.length!==5) throw Error('filter')
+let expected=s.events.filter(e=>e.cat==='savaş').reverse();if(expected.length<5||$('hits').children.length!==expected.length||expected.some((e,j)=>$('hits').children[j].lastChild!==e.text)) throw Error('filter')
 console.log('mock UI OK')
 `)()

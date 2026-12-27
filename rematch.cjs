@@ -13,13 +13,13 @@ let users=[a,b]
 for(let u of users)v=await post({code,token:u.token,ready:true})
 for(let n=0;n<2000&&v.s.phase!=='end';n++){
 let s=v.s,i=s.t
-if(s.f||s.move){elapsed+=5000;tick();v=await post({code,token:a.token});continue}
+if(s.cue361?.until>Date.now()||s.f||s.move){elapsed+=5000;tick();v=await post({code,token:a.token});continue}
 let o=s.owners[s.p[i].pos]
 let k={class:'class'+i+'|'+['Serkan','Ece'][i],perk:'perk'+s.options?.[0],roll:'roll',ev:o&&o.i!==i?'battle':'pass',chance:'safe',kristal:'atk'}[s.phase]
 v=await post({code,token:users[i].token,k,rev:v.rev})
 }
 assert.equal(v.s.phase,'end')
-const vote=u=>post({code,token:u.token,k:'again',rev:v.rev})
+elapsed+=6000;const vote=u=>post({code,token:u.token,k:'again',rev:v.rev})
 let x=await vote(b);assert.equal(x.s.phase,'end')
 assert.equal((await vote(b)).s.phase,'end')
 let y=await vote(a);assert.equal(y.s.match,2);assert.equal(y.s.phase,'class')

@@ -1,6 +1,6 @@
-const html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 class Element{
- prepend(...x){this.children.unshift(...x)} getContext(){return {fillRect(){}}} children=[];style={};classList={toggle(){}}
+ prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
  replaceChildren(){this.children=[]}
  get childElementCount(){return this.children.length}
@@ -20,7 +20,7 @@ let die=s.die;pauseGame();backHome();let data=loadMatch(true)
 startMatch(false,1);send('class0|Deniz');pauseGame();backHome()
 startMatch(true,0,data)
 if(s.phase!=='move'||s.die!==die||difficulty!==2||loadMatch(false).s.names[0]!=='Deniz')throw Error('slots')
-s.move.at=0;send('tick');send('skill');pauseGame();backHome()
+s.move.at=0;send('tick');s.cue361.until=0;show();send('skill');pauseGame();backHome()
 startMatch(true,1,loadMatch(true))
 if(!s.f.pending||s.p[0].g!==260)throw Error('skill')
 s.f.at=0;send('tick');if(!s.f.hit||s.p[0].g!==260)throw Error('charge')

@@ -1,6 +1,6 @@
-const assert=require('assert/strict'),html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const assert=require('assert/strict'),html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 const {game,act,computer,drawItem,rent,talents,sites}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer,drawItem,rent,talents,sites}')()
-assert.equal(talents.length,72)
+assert.equal(talents.length,156)
 let s=game(),[a,b]=s.p,doit=k=>act(s,s.t,k)
 doit('class5');doit('class4');doit('loan');assert.equal(a.debt,360)
 let [x,y]=s.regions[0]

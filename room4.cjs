@@ -16,13 +16,13 @@ for(let u of users)v=await post({code,token:u.token,ready:true})
 assert(v.s.ready);assert.equal(v.s.humans,4-bots)
 for(let n=0;n<3600&&v.s.phase!=='end';n++){
  let s=v.s,i=s.t
- if(s.f||s.move||i>=s.humans){elapsed+=5000;tick();v=await post({code,token:a.token});continue}
+ if(s.cue361?.until>Date.now()||s.f||s.move||i>=s.humans){elapsed+=5000;tick();v=await post({code,token:a.token});continue}
  let o=s.owners[s.p[i].pos]
  let k={class:'class'+i+'|User'+i,perk:'perk'+s.options?.[0],roll:'roll',ev:o&&o.i!==i?'battle':'pass',chance:'safe',kristal:'atk'}[s.phase]
  v=await post({code,token:users[i].token,k,rev:v.rev})
 }
 assert.equal(v.s.phase,'end')
-let rev=v.rev
+elapsed+=6000;let rev=v.rev
 for(let u of users)v=await post({code,token:u.token,k:'again',rev})
 assert.equal(v.s.match,2);assert.equal(v.s.p.length,4)
 assert.equal(v.s.cfg.bots,bots)

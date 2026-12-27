@@ -1,13 +1,13 @@
-const html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 new Function(html.split('<script>')[1].split('</script>')[0])
-const {game,act}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act}')()
+const {game,act,landCost}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,landCost}')()
 for(let n=0;n<100;n++){
 let s=game()
 for(let a=0;a<2000&&s.phase!=='end';a++){
 if(s.move)s.move.at=0
 if(s.f)s.f.at=0
 let o=s.owners[s.p[s.t].pos]
-act(s,s.t,({class:'class'+(n+s.t)%4,perk:'perk'+s.options?.[0],move:'tick',roll:'roll',fight:(s.p[s.t].g<140||s.f?.hit||s.f?.pending)?'tick':'skill',chance:'safe',kristal:'atk',ev:o&&o.i!==s.t?'battle':!o&&s.p[s.t].g>=180?'buy':'pass'})[s.phase])
+act(s,s.t,({class:'class'+(n+s.t)%4,perk:'perk'+s.options?.[0],move:'tick',roll:'roll',fight:(s.p[s.t].g<140||s.f?.hit||s.f?.pending)?'tick':'skill',chance:'safe',kristal:'atk',ev:o&&o.i!==s.t?'battle':!o&&s.p[s.t].g>=landCost(s,s.p[s.t].pos)?'buy':'pass'})[s.phase])
 }
 if(s.phase!=='end')throw Error(JSON.stringify(s))}
 console.log('100 games OK')

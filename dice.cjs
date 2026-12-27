@@ -1,6 +1,6 @@
-const html=require('fs').readFileSync('TacVeZar-v28.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
 class Element{
- prepend(...x){this.children.unshift(...x)} getContext(){return {fillRect(){}}} children=[];style={};classList={toggle(){}}
+ prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
  replaceChildren(){this.children=[]}
  get childElementCount(){return this.children.length}

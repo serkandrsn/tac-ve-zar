@@ -1,4 +1,4 @@
-const h=require('fs').readFileSync('TacVeZar-v28.html','utf8'),assert=require('assert/strict')
+const h=require('fs').readFileSync('TacVeZar-v362.html','utf8'),assert=require('assert/strict')
 const {game,act}=Function(h.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act}')()
 for(let n=0;n<100;n++)for(let id of [3,4]){
  let s=game(),p=s.p[0],q=s.p[1]
