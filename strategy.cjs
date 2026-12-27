@@ -1,4 +1,4 @@
-const assert=require('assert/strict'),h=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const assert=require('assert/strict'),h=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 const {game,act,truce}=Function(h.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,truce}')()
 for(let answer of ['accept','decline']){
  let s=game();s.phase='roll';act(s,0,'stance1');assert.equal(s.stance,1)

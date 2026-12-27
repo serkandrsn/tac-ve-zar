@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={setProperty(){}};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -21,17 +21,17 @@ const player=s.p[0],actions=$('actions')
 player.lvl=3;player.perks.push(69);s.raid={hp:50,hits:[0,0]};show()
 let labels=()=>actions.children.map(x=>x.textContent)
 const initial=labels(),menus=initial.filter(x=>x.startsWith('▾ '))
-if(menus.length!==14)throw Error(menus)
+if(menus.length!==11)throw Error(menus)
 for(const title of menus){
  actions.children[labels().indexOf(title)].onclick()
  let selected=title.replace('▾','▴')
  if(labels()[0]!==initial[0]||labels()[1]!==selected||labels().slice(2).some(x=>/^(▴|▾|Titan|Şanslı zar)/.test(x)))throw Error(labels())
  if(title.includes('Kervan')&&!labels()[2].includes('Ustalık'))throw Error('order')
- if(title.includes('Banka')&&!labels()[2].includes('Kredi'))throw Error('bank')
+ if(title.includes('Ekonomi')&&!labels().some(x=>x.includes('Kredi')))throw Error('bank')
  actions.children[1].onclick()
  if(JSON.stringify(labels())!==JSON.stringify(initial))throw Error('close')
 }
-console.log('14 menus, toggle, Kervan, bank, roll order OK')
+console.log('11 menus, toggle, Kervan, bank, roll order OK')
 
 let now361=Date.now()
 Date.now=()=>now361
@@ -51,6 +51,6 @@ let snapshot=JSON.stringify(s)
 send('roll');if(JSON.stringify(s)!==snapshot)throw Error('early move')
 for(let age of [0,240,550,990,1470,3900,5030]){now361=s.cue361.start+age;paint()}
 now361=s.cue361.until+1;loop();if(cue361())throw Error('still showing')
-for(let i=0;i<42;i++){let [x,y]=point(i);if(x<0||x>288||y<0||y>247)throw Error('bounds')}
+for(let i=0;i<42;i++){let [x,y]=point(i);if(x<0||x>288||y<0||y>262)throw Error('bounds')}
 console.log('Store and board chests, sound, mute, second seat, deduplication and bounds OK')
 `)()

@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 const {game,act,computer}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer}')()
 let totals=[0,0,0],rounds=0
 for(let n=0;n<700;n++){

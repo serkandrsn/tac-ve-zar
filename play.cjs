@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -14,7 +14,7 @@ global.location={protocol:'file:',search:''};global.setInterval=(fn,ms)=>{if(ms=
 new Function([...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n')+`
 
 $('actions').children[1].onclick();$('actions').children[0].onclick()
-$('nick').value='Serkan';$('actions').children[0].onclick()
+$('nick').value='Serkan';$('actions').children[0].onclick();$('pick4').onclick()
 if(!solo||s.t!==1)throw Error('solo')
 for(let n=0;n<1500&&s.phase!=='end';n++){
  if(s.cue361){delete s.cue361;show()}

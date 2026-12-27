@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs')
-let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v362.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
+let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v451.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
 for(let [one,two] of [[0,1],[1,2],[2,0]]){
 let s=game(),p=s.p[0],q=s.p[1];s.phase='roll'
 let play=k=>act(s,0,k)
@@ -15,8 +15,9 @@ if(one===2){f.hits[0]=2;assert.equal(impact(s,false,true),36);f.at=0;const rando
 for(let i=0;i<4;i++){equip(p,2);equip(p,5);equip(p,6);equip(p,7)}
 assert.equal(p.a,20);assert.equal(p.def,4)
 }
-let s=game();s.phase='roll';s.p[0].hp=50;act(s,0,'pet1');s.p[1].pet=2;s.phase='move';s.die=1;s.tiles[1]='canavar';s.move={at:0};act(s,0,'tick');s.f.y=1
+let s=game();s.phase='roll';s.p[0].hp=50;act(s,0,'pet1');s.p[1].pet=2;s.phase='move';s.die=1;s.tiles[1]='canavar';s.beasts[1]=0;s.move={at:0};act(s,0,'tick');s.f.y=1
 for(let n=0;n<2;n++){s.f.at=0;act(s,0,'tick')}
 assert.equal(s.p[0].hp,70);assert.equal(s.p[1].g,455)
 console.log('Pets, runes and equipment OK')
+
 

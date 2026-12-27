@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -14,8 +14,8 @@ global.location={protocol:'file:',search:''};global.setInterval=()=>{};global.ma
 new Function([...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n')+`
 $('actions').firstChild.onclick()
 unlock();effect(140,70,.1);$('sound').onclick();effect(140,70,.1);if(plays!==1)throw Error('mute');$('sound').onclick();if(plays!==2)throw Error('unmute')
-$('nick').value='Serkan';$('actions').children[2].onclick()
-$('nick').value='Ece';$('actions').children[3].onclick()
+$('nick').value='Serkan';$('actions').children[2].onclick();$('pick4').onclick()
+$('nick').value='Ece';$('actions').children[3].onclick();$('pick4').onclick()
 if(s.names.join('/')!=='Serkan/Ece'||s.phase!=='roll')throw Error('name UI')
 s.beasts={};s.tiles.fill('canavar');send('roll');s.move.at=0;send('tick');s.cue361.until=0;show()
 for(let a=0;a<4;a++){s.f.at=0;send('tick')}

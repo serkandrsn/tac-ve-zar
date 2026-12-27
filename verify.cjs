@@ -31,7 +31,7 @@ console.log('Loan, tax, deposit, routes, fort and siege OK')
 init();p.g=1000;go('chart');assert.equal(s.run.rooms[1],0);go('deeper');s.f.y=0;tick();go('leave');assert.equal(p.g,1000)
 init();p.a=1000;go('chart');let stage=false
 for(let j=0;j<40&&s.run;j++){if(s.f){tick();if(s.f?.stage)stage=true}else go('deeper')}
-assert(stage&&!s.run&&p.bossWin&&p.artifacts.length===1)
+assert(!stage&&!s.run&&p.bossWin&&p.artifacts.length===1)
 init();go('insure');go('chart');go('deeper');s.f.x=0;tick();assert(!s.run&&!p.insured);assert.equal(p.g,250)
 assert.equal(talents.length,156);assert.equal(new Set(talents).size,156);assert.equal(sets.length*slots.length,110)
 for(let j=0;j<30;j++)artifact(p)

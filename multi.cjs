@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict')
-const {game,act,computer}=Function(fs.readFileSync('TacVeZar-v362.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer}')()
+const {game,act,computer}=Function(fs.readFileSync('TacVeZar-v451.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer}')()
 for(let n of [2,3,4])for(let map of [0,1,2])for(let m=0;m<30;m++){
 let s=game({count:n,map,bots:n-1})
 assert.equal(s.tiles.length,42);assert.equal(s.homes.length,n)

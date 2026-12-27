@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -18,7 +18,7 @@ new Function([...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1
 mode='local';solo=false;s=game();show()
 if($('actions').children.length!==12)throw Error('class count')
 for(let card of $('actions').children)if(card.textContent.includes('undefined'))throw Error('symbol')
-$('actions').children[11].onclick();$('actions').children[8].onclick()
+$('actions').children[11].onclick();$('nick').value='A';$('pick4').onclick();$('actions').children[8].onclick();$('nick').value='B';$('pick4').onclick()
 let player35=s.p[0];player35.g=5000;player35.lvl=5;drawItem(player35);show()
 for(let id of ['tree','path','finance','fort','workshop','pack','store']){
  shop=id;show()

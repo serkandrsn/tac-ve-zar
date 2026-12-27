@@ -1,0 +1,12 @@
+
+#book30{box-sizing:border-box;width:min(94vw,510px);max-height:85dvh;border:2px solid #c99248;border-radius:18px;color:#ffe9bf;background:linear-gradient(145deg,#1d4051,#10192c);padding:22px;font:16px/1.52 system-ui;text-align:left}
+#book30::backdrop{background:#030e20cc}
+#book30 h2,#book30 h3{color:#ffcf70;margin:10px 0}
+#book30 p{white-space:pre-line;border-left:3px solid #428687;padding:5px 12px;margin:12px 0}
+#book30 input,#book30 button{font:inherit;border-radius:9px;background:#213a51;color:#fff2ca;border:1px solid #c09354;padding:9px;margin:4px;max-width:95%}
+#book30 button:hover{background:#326576}
+#tools30{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#tools30 button{min-height:36px;font:600 13px system-ui;color:#bde5e1;background:#132c40;border:1px solid #376476;border-radius:9px}
+body.lobby:not(.picking) #actions button{padding:12px 14px;border-radius:12px;box-shadow:0 3px #0a1422}
+body.lobby:not(.picking) #msg{font-weight:600;color:#ffe6b4}
+@media(max-width:640px){body #actions button,body #tools30 button{min-height:44px;touch-action:manipulation}body #actions{gap:7px!important}body #actions button{max-width:100%;white-space:normal}body #panel{padding:9px}body main{max-width:100%;box-sizing:border-box}body input{font-size:16px!important}}

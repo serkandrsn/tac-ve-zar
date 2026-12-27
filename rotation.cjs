@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v362.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -19,12 +19,12 @@ for(let i=0;i<42;i++){
  if(marked!==i)throw Error('tile '+i)
 }
 
-for(let [i,x,y] of [[0,144,6],[11,286,124],[21,144,242],[32,2,124]]){
+for(let [i,x,y] of [[0,144,14],[11,286,138],[21,144,262],[32,2,138]]){
  let p=point(i);if(Math.hypot(p[0]-x,p[1]-y)>.01)throw Error('corner '+i)
 }
 for(let i=0;i<42;i++){
  let [x,y]=point(i),[a,b]=point(i+1)
- if(Math.abs(Math.abs(x-144)/142+Math.abs(y-124)/118-1)>.00001||Math.hypot(a-x,b-y)>19)throw Error('diamond '+i)
+ if(Math.abs(Math.abs(x-144)/142+Math.abs(y-138)/124-1)>.00001||Math.hypot(a-x,b-y)>19)throw Error('diamond '+i)
  for(let dx of [-7,7]){
  marked=-1;board.onclick({clientX:(x+18+dx)*1.5,clientY:(y+69)*1.5,currentTarget:{getBoundingClientRect:()=>({left:0,top:0,width:486,height:567})}})
  if(marked!==i)throw Error('edge '+i)

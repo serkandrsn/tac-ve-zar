@@ -1,0 +1,1019 @@
+
+const ROLL_MS=950,SPIN=ROLL_MS+800,STEP=380,PAUSE=750
+const roles=['Barbar','Şövalye','Büyücü','Tüccar','Suikastçı','Okçu']
+const traits=['Can azaldıkça güçlenir · Öfke','%15 az hasar · Siper','%20 güçlü özel · Meteor','%20 fazla gelir · Altın çal','%20 kritik · Çift darbe','%15 kaçınma · Delici ok']
+const talents=['Keskin çelik · +3 saldırı','Demir deri · +1 savunma','Yaşam kökü · +20 can','Lonca · Sıra geliri +20','Şifa · Sıra başında +12 can','Hazine · +230 altın','Yıkım · Kuşatmada +25 kale hasarı','Avcı · Canavarlara +6 hasar','Kan bağı · Zaferde +20 can']
+const skills=['Öfke','Siper','Meteor','Yankesici','Çift darbe','Delici ok']
+const branches=['Kan hiddeti','Çelik sur','Yıldız ateşi','Kervan','Pusu','Rüzgâr']
+const slots=['Silah','Zırh','Miğfer','Yüzük','Kolye'],sets=['Kül','Ay','Sis','Kuzey','Güneş','Tufan','Fırtına','Yılan','Şafak','Boşluk']
+const ranks=['Sıradan','Nadir','Destansı','Efsanevi','Mitik']
+const sites={'kara borsa':'80 altına rastgele eşya','kumarhane':'60 altın yatır, yarı şansla 150 kazan','zindan':'Beş kat ve gizli odalar. Son boss yarı canda ikinci evreye geçer.','portal':'Boş bir hazine veya şifa karesine git','şifa':'Tam iyileş ve +10 azami can','hazine':'220 altın ve nadir eşya','demirci':'En iyi eşyanı geliştir','mezarlık':'15 can karşılığı lanetli eşya'}
+const climates=['Altın yağmuru · +150 altın','İstila · Canavar gücü +6','Kira iki kat','Kıtlık · Sıra geliri yarım','Kanlı ay · Hasar +4','Gezgin tüccar · Ücretsiz eşya','Kriz · Kiralar yarım','İnşaat patlaması · Mülk başına 40 altın']
+const effects=['Saldırı +2','Savunma +1','Azami can +15','Gelir +25','Şifa +8/tur','Kritik +6%','Kaçınma +4%','Vampir +8%','Kira +15%','Zafer +55 altın','Kalkan +10','Boss hasarı +5']
+const families=['Kor','Dalgalar','Orman','Gölge','Yıldız']
+const marks=['Kılıç','Siper','Kök','Sikke','Pınar','Pençe','Tüy','Diş','Mühür','Taç','Kubbe','Av']
+for(let a=0;a<5;a++)for(let b=0;b<12;b++)talents.push(families[a]+' '+marks[b]+' · '+effects[b]+' / '+['yanma','donma','zehir','can çalma','sersemletme'][a])
+talents.push('Şanslı zar · Üç turda bir ücretsiz tekrar','Vampir · %15 can çalma','Altın kral · Kira +%30')
+function countOf(p,b){return p.perks.filter(n=>n>=9&&n<69&&(n-9)%12===b).length}
+function school(p,a){return p.perks.filter(n=>Math.floor((n-9)/12)===a).length}
+function drawItem(p,rare=false,curse=false){
+ if(p.pack.length>=12){p.g+=75;return 'Çanta dolu · +75 altın'}
+ let set=Math.floor(Math.random()*sets.length),slot=Math.floor(Math.random()*5)
+ let rank=Math.min(4,Math.floor(Math.random()**2*5)+(rare?1:0))
+ let it={set,slot,rank,plus:0,curse:curse||Math.random()<.09,stat:Math.floor(Math.random()*4),on:!p.pack.some(v=>v.on&&v.slot===slot)}
+ if(it.curse)it.on=false;p.pack.push(it);return label(it)
+}
+function strength(v){return v.rank+1+v.plus+(v.curse?3:0)}
+function label(v){return (v.gem!=null?'◆ '+jewels[v.gem]+' / ':'')+sets[v.set]+' '+slots[v.slot]+' · '+ranks[v.rank]+' +'+v.plus+' · '+['Hasar','Koruma','Kritik %','Gelir ×10'][v.stat]+' '+strength(v)+(v.curse?' · Lanet −3 can/tur':'')}
+function active(p){return p.pack.filter(x=>x.on)}
+function bonusOf(p,n){return active(p).reduce((a,v)=>a+(v.stat===n?strength(v):0),0)}
+function setPower(p){return sets.reduce((a,_,j)=>a+Math.floor(active(p).filter(x=>x.set===j).length/2)*4,0)}
+function price(v){return 45+15*v.rank+30*v.plus}
+function bid(s){return (s.auction.amount||60)+20}
+function newClass(p){return p.tree[0]||0}
+function addRaid(s,i,dmg,note){
+ let raid=s.raid,v=Math.min(raid.hp,dmg);raid.hp-=v;raid.hits[i]+=v
+ note(s.names[i]+' → Dünya bossu · '+v+' hasar · '+raid.hp+' can')
+ if(!raid.hp){
+ s.report451={name:'Gölge Titanı',rows:raid.hits.map((damage,n)=>[s.names[n],damage,damage*3]),loot:[]}
+ s.p.forEach((p,n)=>{let gain=Math.round(raid.hits[n]*3);p.g+=gain;note(s.names[n]+' · Katkı ödülü +'+gain+' altın')});s.raid=null}
+}
+function clash(s,f,p,q,atk,hit,damage,fx){
+ let src=atk?p:f.clone||(f.duel?q:null),dst=atk?f.clone||(f.duel?q:null):p
+ let side=atk?'x':'y',other=atk?'y':'x',turn=f.hits[atk?0:1]+1
+ let ability=atk?f.cast:false
+ if(ability)f.cast=false
+ if(f.skip===side){fx.push('Sersemledi');f.skip=null;return 0}
+ if(src){
+ let r=src.role
+damage+=stone(src,0)+relicBonus(src,0)
+ if(turn===1)damage+=6*crest(src,0)
+ if(f[other]<.3*f.max[atk?1:0])damage+=8*crest(src,1)
+ if(turn%3===0)damage+=7*crest(src,2)
+ if(f.type==='kuşatma')damage+=9*crest(src,3)
+ if(f.duel)damage+=6*crest(src,4)
+ if(f.boss)damage+=7*crest(src,5)
+ if(form(src)==='Ejder'){damage+=6;if(turn===1)fx.push('Ejder formu +6')}
+ if(crest(src,0)&&crest(src,6)&&turn===1){damage+=12;fx.push('Gizli birleşim · Şafak +12')}
+if(r===6)damage+=Math.min(10,src.w*2)
+ if(src.lvl>=3&&[3,7,9,11].includes(r)&&turn%2===0)damage+=2
+ if(r===8&&turn===1)damage+=8
+ if(r===10&&f[side]*2<src.h)damage+=9
+ if(src.path===0)damage+=2+r%3
+ if(src.path!=null)damage+=mastery(src)-1
+ if(atk&&f.finisher){f.finisher=false;fx.push(ult[r]);damage+=[45,0,25,0,damage*2,32,24+6*p.w,0,20+Math.floor((f.max[1]-f.y)/2),0,p.h-f.x,0][r]}
+ damage+=bonusOf(src,0)+setPower(src)+(src.relic||0)+(atk&&f.boss?5*countOf(src,11):0)
+ if(r===0)damage+=Math.floor((1-f[side]/src.h)*14)
+ if(r===2&&hit)damage=Math.round(damage*1.2)
+ if(Math.random()<Math.min(.65,(r===4?.2:.04)+.06*countOf(src,5)+bonusOf(src,2)/100+crest(src,6)*.06+relicBonus(src,4)/100)){damage*=2;fx.push('Kritik')}
+ if(ability){
+ fx.push(skills[r]);damage+=newClass(src)*5
+ if(r===0)damage+=18+Math.floor((p.h-f.x)/3)
+ if(r===1)f.block=true
+ if(r===2){damage+=32;f.burn=3}
+ if(r===3){let g=Math.min(90,f.duel?q.g:f.clone?0:60);if(f.duel)q.g-=g;p.g+=g;fx.push('+'+g+' altın')}
+ if(r===4)damage*=2
+ if(r===5)damage+=20+(dst?.def||0)
+if(r===6||r===9){f.x=p.hp=Math.min(p.h,f.x+(r===6?15:35));if(r===6)damage+=18}
+ if(r===7)f.skip='y'
+ if(r===8)damage+=28
+ if(r===10){damage+=20;f.burn=2}
+ if(r===11){damage+=15;f.toxy=3}
+ }
+ if(turn%3===0){
+ if(school(src,0))f['fire'+other]=2
+ if(school(src,2))f['tox'+other]=3
+ if(school(src,1)||school(src,4)){f.skip=other;fx.push(school(src,1)?'Donma':'Sersemletme')}
+ }
+ if(school(src,2)&&school(src,3)){damage+=4;fx.push('Gizli birleşim · Zehirli kan +4')}
+ if(school(src,0)&&school(src,1)){damage+=5;fx.push('Gizli birleşim · Termal şok +5')}
+ }
+ if(!atk&&f.species===5)f.toxx=3
+ if(!atk&&f.species===3)f.firex=3
+ if(!atk&&f.boss&&turn%3===0){damage+=4+Math.min(8,s.r>>1);fx.push('Kıyamet darbesi')}
+ if(atk&&f.species===6&&!(ability&&p.role===5))damage-=7
+ if(f.burn&&atk){damage+=7;f.burn--;fx.push('Meteor +7')}
+ for(let k of ['fire','tox'])if(f[k+other]){damage+=5;fx.push(k==='fire'?'Yanma +5':'Zehir +5');f[k+other]--}
+ if(s.climate===4)damage+=4
+ if(dst){
+damage-=stone(dst,1)+relicBonus(dst,2)+(turn===1?12*crest(dst,7):0)
+ if(form(dst)==='Grifon'){damage-=4;if(turn===1)fx.push('Grifon formu −4')}
+ if(!(ability&&p.role===5))damage-=Math.ceil(bonusOf(dst,1)/2)
+ if(dst.role===1)damage*=.85
+ if(Math.random()<Math.min(.45,(dst.role===5?.15:0)+countOf(dst,6)*.04)){fx.push('Kaçındı');return 0}
+ if(!atk&&f.guard){f.guard--;fx.push('Nihai kalkan');return 0}
+if(!atk&&f.block){f.block=false;fx.push('Siper ve karşı saldırı');f.counter=10;return 0}
+ if(turn===1){let shield=10*countOf(dst,10)+dst.tree[1]*5;if(shield){damage-=shield;fx.push('Kalkan '+shield)}}
+ }
+ if(atk&&f.counter){damage+=f.counter;f.counter=0;fx.push('Karşı saldırı +10')}
+ damage=Math.max(1,Math.round(damage))
+ let rate=src?.perks?(countOf(src,7)*.08+school(src,3)*.05+(src.perks.includes(70)?.15:0)):0
+ let heal=Math.min(f.max[atk?0:1]-f[side],Math.ceil(Math.min(damage,f[other])*rate))
+ if(heal>0){f[side]+=heal;if(src)src.hp=f[side];fx.push('Can çalma +'+heal)}
+ return damage
+}
+
+const gear=['Bakır kılıç','Ay kılıcı','Güneş kılıcı','Deri yelek','Çelik gömlek','Ejder zırhı','Günışığı','Dağ Yüreği']
+const rarity=['Yaygın','Nadir','Destansı']
+const pets=['Kurt','Anka','Tilki']
+const benefits=['Her üçüncü vuruşta +10 hasar','Saldırı zaferinde +20 can','Sıra başında +20 altın']
+const runes=['Ateş','Buz','Yıldırım']
+const powers=['+2 vuruş hasarı','Gelen hasar −2','İlk vuruşta +8 hasar']
+const combos={'01':'Buhar · İlk darbeyi 8 azaltır','02':'Plazma · Her üçüncü vuruş +12','12':'Kırağı · İkinci vuruş +14'}
+function combo(p){return p.runes.slice().sort().join('')}
+function slotOf(n){return n<3||n===6?0:1}
+function tier(n){return n<0?0:n>=6?4:n%3+1}
+function item(n){return gear[n]+' · '+(n>=6?'Efsanevi':rarity[n%3])+' · '+(slotOf(n)?'🛡 +'+tier(n):'⚔ +'+2*tier(n))}
+function equip(p,n){
+ const slot=slotOf(n),old=p.worn[slot],diff=tier(n)-tier(old)
+ if(slot)p.def+=diff;else p.a+=2*diff
+ p.worn[slot]=n
+}
+function impact(s,special,attacker,effects=[]){
+ const f=s.f,p=s.p[s.t],q=f.clone||s.p[f.target]
+ const enemy=f.clone||(f.duel?q:null),src=attacker?p:enemy,dst=attacker?enemy:p
+ let count=f.hits[attacker?0:1]+1
+ let value=attacker?p.a*(special?(p.role===2?3:2):1)+(f.type==='canavar'&&p.perks.includes(7)?6:0)-((f.duel||f.clone)?q.def:0):f.b-p.def
+ function mod(name,n){value+=n;effects.push(name+' '+(n>0?'+':'')+n)}
+ if(s.stance===1)mod('Hücum',attacker?5:3)
+ if(s.stance===2)mod('Savunma',attacker?-3:-4)
+ if(src){
+  if(src.pet===0&&count%3===0)mod('Kurt',10)
+  if(src.runes.includes(0))mod('Ateş',2)
+  if(src.runes.includes(2)&&count===1)mod('Yıldırım',8)
+  if(combo(src)==='02'&&count%3===0)mod('Plazma',12)
+  if(combo(src)==='12'&&count===2)mod('Kırağı',14)
+ }
+ if(dst){
+  if(dst.runes.includes(1))mod('Buz',-2)
+  if(combo(dst)==='01'&&count===1)mod('Buhar',-8)
+ }
+ return Math.max(1,value)
+
+}
+const enemies=['Goblin','İskelet','Golem','Kadim Ejderha','İskelet Kral','Örümcek Kraliçe','Taş Muhafız','Şeytan Lordu']
+const COST=140
+const districts='ABCDEFGHIJ'
+function full(s,i,d){return !!s.regions[d]&&s.regions[d].every(x=>s.owners[x]?.i===i&&!s.owners[x].loan)}
+function complete(s,i){return s.regions.filter((_,d)=>full(s,i,d)).length}
+function rent(s,x){let o=s.owners[x],p=s.p[o.i];return o.loan?0:Math.round(o.l*(full(s,o.i,s.zones[x])?135:90)*(s.climate===2?2:s.climate===6?.5:1)*(1+.12*crest(p,10)+relicBonus(p,5)/100+.15*countOf(p,8)+(p.perks.includes(71)?.3:0)))}
+const quests=[['İki mülk edin',2,110],['Üç savaş kazan',3,150],['İki rün birleştir',2,90]]
+const badges=['İlk galibiyet','Boss avcısı','Bölge sahibi','Efsanevi eşya','Kaleyi yıkan','Maç galibi']
+const world=['Hasat · Her oyuncuya 100 altın','Şifalı yağmur · En fazla 30 can yenilenir','Usta demirci · Her oyuncuya +2 saldırı','Kervan · Her oyuncuya 120 altın','Kale onarımı · En fazla 25 dayanıklılık yenilenir','Kutsama · Her oyuncuya +1 savunma']
+function progress(s,i){
+ const p=s.p[i]
+ return [Object.values(s.owners).filter(o=>o.i===i).length,p.w,p.runes.length]
+}
+const difficulties=['Kolay','Normal','Zor']
+function tactic(s){
+ const p=s.p[s.t],j=(s.t+1)%s.p.length,q=s.p[j]
+ const values=Array.from({length:6},(_,n)=>{
+  const x=(p.pos+n+1)%42,t=s.tiles[x],o=s.owners[x]
+  if(s.p.some(v=>v!==p&&v.pos===x)||t==='arena')return p.hp*Math.max(1,p.a-q.def)>=q.hp*Math.max(1,q.a-p.def)?80:-240
+  if(t==='kale'&&x!==s.homes[s.t]){
+   const cost=Math.max(0,Math.ceil(90/p.a)-1)*Math.max(1,14-p.def)
+   return p.hp>cost?(s.p[s.homes.indexOf(x)].c<=50?1600:380):-260
+  }
+  if(t==='tapınak'||t==='kale')return (p.h-p.hp)*3
+  if(t==='sandık')return 235
+  if(t==='kristal')return 225
+  if(t==='ev'){
+   if(o)return o.i!==s.t?-Math.min(rent(s,x),180):25
+   return s.regions[s.zones[x]].some(z=>s.owners[z]?.i===s.t)&&p.g>=360?390:75
+  }
+  if(t==='canavar'){
+   const id=s.beasts[x],hits=Math.ceil(([60,48,82,95,115,105,130,120][id]+5*s.r)/(p.a+(p.perks.includes(7)?6:0)))-1
+   return p.hp>hits*Math.max(1,[6,9,5,12,10,13,9,15][id]+s.r-p.def)?(id>=3?330:125):-200
+  }
+  return 55
+ })
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length
+ const opts=[['roll',avg(values)]]
+ if(p.g>=80)opts.push(['short',avg(values.slice(0,3))-80],['long',avg(values.slice(3))-80])
+ if(p.g>=180)values.forEach((v,n)=>opts.push(['pick'+(n+1),v-180]))
+ return opts.sort((a,b)=>b[1]-a[1])[0][0]
+}
+
+roles.push('Nekromansır','Druid','Samuray','Rahip','Viking','Simyacı')
+skills.push('Ruh sökümü','Kök sarmaşığı','İaido','Kutsama','Balta yağmuru','Asit şişesi')
+traits.push('Zafer başına +2 hasar · Ruh sökümü','Her tur +8 can · Kök sarmaşığı','İlk darbe +8 · İaido','Sıra başında +12 can · Kutsama','Yarı can altında +9 hasar · Balta yağmuru','Turda +18 altın · Asit şişesi')
+branches.push('Öte dünya','Yaban','Bushido','İnanç','Kuzey','İksir')
+const paths=['Cellat Dağlı Yağmacı','Düellocu Paladin Sancaktar','Alev Buz Kehanet','Korsan Kervancı Sarraf','Gölge Sis Hırsız','Avcı Gözcü İzci','Kemik Hayalet Ruhçu','Diken Meşe Hasat','Ronin Daimyo Hatamoto','Engizisyon Mabet Adak','Berserker Jarl Denizci','Barut Panzehir Damıtım'].map(x=>x.split(' '))
+const ult=['Yıkım','Kale yemini','Süpernova','Hazine filosu','Ölüm işareti','Ok fırtınası','Ruh ordusu','Bahar','Son kesik','Mucize','Ragnarök','Büyük dönüşüm']
+const ultimateInfo=['+45 hasar','İki darbeyi engelle','+25 hasar ve 4 yanma','+180 altın','Sonraki darbe ×3','+32 hasar ve sersemlet','Zafer başına +6 hasar ve +24','Tam iyileş','Eksik düşman canının yarısı +20 hasar','+50 can ve kalkan','Eksik can kadar hasar','+25 azami can ve +3 güç']
+function mastery(p){return Math.min(5,1+Math.floor((p.lvl-1+p.w)/2))}
+function pathText(p,n){return paths[p.role][n]+' · '+['Hasar +'+(2+p.role%3),'Can +'+(20+p.role%4*5),'Tur geliri +'+(25+p.role%5*4)][n]}
+function ultimate(p,f){
+ let r=p.role
+ if(r===1)f.guard=2
+ else if(r===2)f.burn=4
+ else if(r===3)p.g+=180
+ else if(r===5)f.skip='y'
+ else if(r===7)p.hp=p.h
+ else if(r===9){p.hp=Math.min(p.h,p.hp+50);f.guard=1}
+ else if(r===11){p.h+=25;p.hp+=25;p.a+=3;f.max[0]=p.h}
+ f.x=p.hp;f.finisher=true;p.spent=true
+}
+
+
+function landCost(s,x){
+ if(s.owners[x])return 180
+ let n=s.regions[s.zones[x]]?.filter(y=>s.owners[y]).length||0
+ return Math.max(140,180+30*n+(s.climate===7?20:s.climate===6?-20:0)-Math.floor(s.r/5)*10)
+}
+function routes(s,i){return new Set(Object.keys(s.owners).filter(x=>s.owners[x].i===i&&!s.owners[x].loan).map(x=>s.zones[x])).size}
+function balanceSheet(s,i){
+ let p=s.p[i]
+ return (p.deposit?200:0)-(p.borrow?.due||0)+s.p.reduce((v,a)=>v+(a.borrow?.from===i?a.borrow.due:0),0)
+}
+
+const fortPlans=[
+ ['Gözetleme kulesi',1,110,'Muhafız gücü +3'],
+ ['Kışla',2,130,'Muhafız canı +40'],
+ ['Hendek',3,140,'Kale hasarı −12'],
+ ['Dikenli tuzak',4,120,'Kuşatmacıya girişte 15 hasar'],
+ ['Değirmen',2,160,'Her tur +25 altın'],
+ ['Dökümhane',5,200,'Her tur +35 altın'],
+ ['Koçbaşı',3,150,'Kuşatma hasarı +15'],
+ ['Mancınık',6,220,'Muhafız canı −35'],
+ ['İç sur',8,240,'Her tur +8 kale canı']]
+function fort(p){return p.fort||1}
+function maxFort(p){return 150+10*(fort(p)-1)}
+function built(p,n){return !!p.buildings?.includes(n)}
+function upgrade(p){return 75+15*fort(p)}
+function allowed(p,n){return fort(p)>=fortPlans[n][1]&&!built(p,n)&&p.g>=fortPlans[n][2]&&(![5,7,8].includes(n)||built(p,{5:4,7:6,8:2}[n]))}
+
+
+const chambers=['Gizli oda · +110 hazine ve 20 can','Lanetli bölge · −18 can ve +130 hazine','Yeraltı nöbetçisi','Kadim bekçi','Son mühür · iki aşamalı boss']
+function delve(s){s.phase='depth';s.run={depth:0,gold:0,rooms:[2,Math.floor(Math.random()*3),Math.floor(Math.random()*2),3,4]};s.log='Zindan girişi'}
+
+
+sets.push('Kehribar','Gece','Zümrüt','Yakut','Kırağı','Duman','Şimşek','Safir','Göl','Çöl','Bakır','Ejder')
+const orders=['Volkan','Kutup','Bataklık','Ayaz','Kum','Deniz','Fırtına']
+const crests=['İlk darbe +6','İnfaz +8 (hedef %30 altında)','Üçüncü darbelerde +7','Kuşatma +9','Düello +6','Boss +7','Kritik +%6','İlk darbe kalkanı +12','Tur geliri +24','Tur şifası +9','Kira +%12','Zafer +55 altın']
+for(let [a,name] of orders.entries())for(let [b,desc] of crests.entries())
+ talents.push(name+' '+marks[b]+' · '+desc+' / '+['güç +1','can +10','savunma +1','altın +90','kale +12','şifa +30','gelir +10'][a])
+function crest(p,b){return p.perks.filter(n=>n>=72&&(n-72)%12===b).length}
+const relicNames=['Güneş taşı','Ay pençesi','Kurt dişi','Obsidyen uç','Şafak kılıcı','Kral tacı','Ay kasesi','Tüccar mührü','Altın dal','Dilek pulu','İnci kabuk','Kaya kalp','Demir post','Gök zırhı','Buz çanı','Can pınarı','Yosun dalı','Druid özü','Anka tüyü','Bahar gülü','Gece gözlüğü','Ay oku','Avcı nişanı','Bozkır yayı','Ölüm zarı','Kira defteri','Saray anahtarı','Çarşı mührü','Lonca sancağı','Banka kasası']
+function relicValue(n){return [6,25,2,6,4,10][Math.floor(n/5)]+n%5}
+function relicText(n){return relicNames[n]+' · '+['Hasar','Tur geliri','Koruma','Tur şifası','Kritik %','Kira %'][Math.floor(n/5)]+' +'+relicValue(n)}
+function relicBonus(p,t){return (p.artifacts||[]).reduce((v,n)=>v+(Math.floor(n/5)===t?relicValue(n):0),0)}
+function artifact(p){
+ let pool=relicNames.map((_,n)=>n).filter(n=>!p.artifacts?.includes(n))
+ if(!pool.length){p.g+=200;return 'Koleksiyon tam · +200'}
+ let n=pool[Math.floor(Math.random()*pool.length)];(p.artifacts??=[]).push(n);return relicText(n)
+}
+const jewels=['Yakut +3 hasar','Safir +3 koruma','Zümrüt +30 tur geliri']
+function stone(p,n){return active(p).filter(v=>v.gem===n).length*3}
+function form(p){
+ if(p.perks.some(n=>n>=72)&&p.w>=2)return 'Ejder'
+ if(p.runes.length===2&&p.lvl>=4)return 'Grifon'
+ return ''
+}
+function canFuse(a,b){return a&&b&&a!==b&&!a.on&&!b.on&&a.rank===b.rank&&a.rank<4&&b.gem==null}
+
+function computer(s,difficulty=1){
+ let i=s.t,p=s.p[i],o=s.owners[p.pos],f=s.f
+if(difficulty>0&&s.phase==='roll'){
+ if(merchant4(s)&&p.merchant4!==s.r&&p.hp<p.h*.45&&p.g>175)return 'herbs'
+ if(difficulty===2&&p.g>480){
+ const x=Object.keys(s.owners).find(x=>s.owners[x].i===i&&!s.owners[x].loan&&!s.owners[x].guard&&full(s,i,s.zones[x]))
+ if(x!=null)return 'guard-'+x
+ }
+}
+if(s.phase==='fight'&&difficulty===2&&f.x&&f.y&&!f.drunk&&f.x<p.h*.33&&p.g>170)return 'drink'
+if(s.phase==='roll'&&p.lvl>=2&&p.path==null&&p.role>=0)return 'path'+(p.role+i)%3
+if(s.phase==='fight'&&f.x&&f.y&&!p.spent&&mastery(p)>=3&&p.role>=0)return 'ultimate'
+if(s.phase==='trade'&&s.offer.credit)return p.g<160?'accept':'decline'
+if(s.phase==='roll'&&difficulty>0&&s.r+8<=limit(s)&&!p.firm&&p.g>=580)return 'firm'
+if(s.phase==='roll'&&p.firm&&!p.route&&routes(s,i)>=3&&p.g>400&&s.r+5<=limit(s))return 'route'
+if(s.phase==='roll'&&difficulty>0&&p.g>650&&fort(p)<3)return 'fort'
+if(s.phase==='roll'&&difficulty>0&&p.g>490&&s.r+7<limit(s)&&allowed(p,4))return 'plan4'
+if(s.phase==='depth')return p.hp<=p.h*.42?'leave':difficulty===2&&s.run.depth<4&&p.hp>p.h*.8&&!s.run.detour?'detour':'deeper'
+if(s.phase==='auction')return bid(s)<=Math.min(p.g,200)?'bid':'fold'
+if(s.phase==='chance')return s.deal==='curse'&&p.hp<=15?'safe':'risk'
+if(s.phase==='trade'&&s.offer.goods!=null)return p.g>=200&&p.pack.length<12?'accept':'decline'
+if(s.phase==='reroll')return 'keep'
+if(s.phase==='roll'&&s.raid&&!p.sent)return 'raid'
+if(s.phase==='roll'&&p.lvl>1+p.tree[0]+p.tree[1])return 'tree'+(p.lvl%2)
+if(s.phase==='fight'&&f.x&&f.y&&!f.cast&&!f.pending&&p.ready<=s.r&&p.g>=140&&difficulty>0)return 'cast'
+if(s.phase==='trade'&&s.offer.swap)return s.offer.swap==='g'?(strength(s.p[s.offer.seller].pack[s.offer.x])>=strength(p.pack[s.offer.y])?'accept':'decline'):(s.owners[s.offer.x].l>=s.owners[s.offer.y].l?'accept':'decline')
+ if(s.phase==='trade'){
+ if(s.offer.pact)return p.hp<p.h*.65||p.c<100||s.p[s.offer.seller].a>=p.a?'accept':'decline'
+ let {x,price}=s.offer
+ let worth=150*s.owners[x].l+(s.regions[s.zones[x]].some(n=>s.owners[n]?.i===i)?160:0)
+ return p.g>=price&&worth>=price?'accept':'decline'
+ }
+ if(s.phase==='roll'&&difficulty>0&&!s.stance){
+  if(p.hp<45&&p.a>=18)return 'stance2'
+  if(p.hp>85&&p.a<22)return 'stance1'
+ }
+ if(difficulty===0){
+  if(s.phase==='roll'){
+   if(!s.potion&&p.hp<p.h*.35&&p.g>=60)return 'small'
+   if(!s.used&&p.g>=420&&p.a<24)return 'sword'
+   return 'roll'
+  }
+  if(s.phase==='fight')return null
+  if(s.phase==='perk')return 'perk'+s.options[0]
+  if(s.phase==='ev'&&o&&o.i!==i)return p.g>=rent(s,p.pos)?'pay':'battle'
+ }
+ if(difficulty===2){
+  if(s.phase==='fight'&&f.x&&f.y&&!f.pending&&!f.hit&&p.g>=COST){
+   const incoming=impact(s,false,false)
+   if(f.side!==i&&f.x<=incoming)return 'skill'
+   if(f.side===i&&f.y<=impact(s,false,true))return null
+   if(f.x<=incoming*2||f.type==='kuşatma'&&s.p[f.target].c<=50)return 'skill'
+  }
+  if(s.phase==='ev'&&o&&o.i!==i){
+   const hits=Math.ceil((45+20*o.l)/p.a)-1
+   return p.hp>hits*Math.max(1,7+3*o.l-p.def)||p.g<rent(s,p.pos)?'battle':'pay'
+  }
+ }
+ switch(s.phase){
+ case 'class':return 'class'+Math.floor(Math.random()*roles.length)+'|Bilgisayar'+(s.p.length>2?' '+(i+1):'')
+ case 'perk':return 'perk'+([0,1,3,4,2,5,8,7,6].find(n=>s.options.includes(n))??s.options[0])
+ case 'roll':{
+ if(p.pet<0)return 'pet'+[1,0,0,2,0,1][p.role%6]
+ if(p.runes.length<Math.min(2,p.lvl-1))return 'rune'+(p.runes.length?2:p.role===1?1:0)
+ if(!s.potion&&p.hp<p.h*.6&&p.g>=60)return p.g>=100&&p.h-p.hp>=40?'big':'small'
+ if(!s.used){
+ if(p.c<=50&&p.g>=150)return 'wall'
+ if(p.g>=330&&p.a<27)return 'sword'
+ if(p.g>=310&&p.bag.length<4)return 'chest'
+ }
+ if(difficulty===2)return tactic(s)
+ if(p.g>=360){
+ for(let d=1;d<=6;d++){
+ let x=(p.pos+d)%42
+ if(s.p.some(v=>v!==p&&v.pos===x))continue
+ if(s.homes.includes(x)&&x!==s.homes[i]&&p.hp>75&&p.a>=22)return 'pick'+d
+ if(s.tiles[x]==='ev'&&!s.owners[x]&&s.regions[s.zones[x]].some(z=>s.owners[z]?.i===i))return 'pick'+d
+ }}
+ return 'roll'}
+ case 'ev':
+ if(o&&o.i!==i)return p.g<=rent(s,p.pos)||p.hp>=(difficulty===2?Math.min(120,35+o.l*9+(o.guard?25:0)):65)?'battle':'pay'
+ return p.g>=landCost(s,p.pos)&&(!o||o.l<5)?'buy':'pass'
+ case 'kristal':return p.g<180?'cash':p.hp<45?'hp':'atk'
+ case 'fight':if(f.x&&f.y&&p.g>=COST&&!f.pending&&!f.hit&&f.y>impact(s,false,true)&&(f.boss||f.duel||f.clone||f.type==='kuşatma'||p.hp<45||p.g>340))return 'skill'
+ }
+ return null
+}
+const maps=['Yeşil Vadi','Ticaret Yolu','Ejder Geçidi','Büyülü Orman','Lav Krallığı','Donmuş Kuzey','Kayıp Çöl']
+const modes=['Klasik','Hızlı maç','Fetih','Şampiyon']
+const rules=['20 tur sonunda en yüksek puan','10 tur sonunda en yüksek puan','İki tam bölgeyi kontrol et','Beş savaş kazan']
+const stances=['Dengeli','Hücum','Savunma']
+function pair(a,b){return Math.min(a,b)+'-'+Math.max(a,b)}
+function truce(s,a,b){return (s.pacts?.[pair(a,b)]||0)>=s.r}
+function limit(s){return s.cfg.rule===1?10:20}
+
+const hazards4=['Dikenli sarmaşık','Liman harcı','Kül fırtınası','Uyku poleni','Lav sıçraması','Buz çatlağı','Kum fırtınası']
+function night4(s){return s.r>=Math.ceil(limit(s)*.7)}
+function hazard4(s){
+ let n=(s.r*7+s.cfg.map*5+3)%42
+ while(s.homes.includes(n))n=(n+1)%42
+ return n
+}
+function merchant4(s){return s.r%4===2}
+function deal451(pool,homes,arenas){
+ const mix=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ const tiles=Array(42),routes=homes.map(h=>{
+ tiles[h]='kale'
+ const path=[]
+ for(let j=h+1;j<42&&!homes.includes(j);j++){
+ if(arenas.includes(j))tiles[j]='arena';else path.push(j)
+ }
+ return {h,path,bag:[]}
+ })
+ mix(routes).sort((a,b)=>b.path.length-a.path.length)
+ let k=0
+ for(let type of mix([...new Set(pool)]))for(let v of pool)if(v===type)routes[k++%homes.length].bag.push(v)
+ const total=t=>pool.filter(a=>a===t).length
+ const hCount=Math.min(3,Math.round(total('ev')/7)),mCount=Math.max(4-hCount,Math.min(2,Math.round(total('canavar')/7)))
+ for(let {h,path,bag} of routes){
+ const early=[],take=t=>{const j=bag.indexOf(t);if(j>=0)early.push(...bag.splice(j,1))}
+ for(let j=0;j<hCount;j++)take('ev')
+ for(let j=0;j<mCount;j++)take('canavar')
+ const count=path.filter(x=>x-h<=6).length
+ mix(bag)
+ // Give priority to a single reward, then to distinct events.
+ for(let t of mix(['sandık','kristal','hazine']))if(bag.includes(t)){take(t);break}
+ for(let t of [...new Set(bag)])if(early.length<count&&!early.includes(t)&&!['ev','canavar'].includes(t))take(t)
+ while(early.length<count)early.push(bag.pop())
+ let best,low=Infinity
+ for(let i=0;i<60;i++){
+ const a=mix(early).concat(mix(bag))
+ let penalty=0
+ for(let j=1;j<a.length;j++){
+ if(a[j]===a[j-1]&&path[j]-path[j-1]===1){
+ penalty+=a[j]==='canavar'?9:1
+ if(j>1&&a[j]===a[j-2]&&path[j]-path[j-2]===2)penalty+=100
+ }}
+ if(!a.slice(0,3).includes('ev'))penalty+=40
+ if(a.slice(0,3).filter(t=>t==='canavar').length>1)penalty+=40
+ if(!a.slice(0,3).includes('canavar'))penalty+=5
+ if(a[0]==='canavar')penalty+=3
+ if(!a.slice(3).includes('canavar'))penalty+=7
+ if(penalty<low){low=penalty;best=a}
+ if(!low)break
+ }
+ path.forEach((x,i)=>tiles[x]=best[i])
+ }
+ return tiles
+}
+
+function game(cfg={}){
+ const rule=[0,1,2,3].includes(cfg.rule)?cfg.rule:0
+ const count=[2,3,4].includes(cfg.count)?cfg.count:2
+ const map=[0,1,2,3,4,5,6].includes(cfg.map)?cfg.map:0
+ const bots=Number.isInteger(cfg.bots)&&cfg.bots>=0&&cfg.bots<count?cfg.bots:0
+ const level=[0,1,2].includes(cfg.level)?cfg.level:1
+ const homes=count===2?[0,21]:count===3?[0,14,28]:[0,21,11,32]
+ const arenas=count===2?[11,32]:[6,27]
+ const seats=homes.map((_,n)=>n)
+
+let houses=[18,20,14,16,12,14,18][map],mobs=26-houses
+let tiles=Array(houses).fill('ev').concat(Array(mobs).fill('canavar'),Array(3).fill('tapınak'),Array(2).fill('sandık'),Array(2).fill('şans'),Array(7-count).fill('kristal'))
+if(map>=3)tiles.splice(26,8,...Object.keys(sites))
+tiles=deal451(tiles,homes,arenas)
+const beasts={}
+let slots=tiles.flatMap((v,i)=>v==='canavar'?[i]:[])
+const sector=x=>Math.max(...homes.filter(h=>h<x))
+const deeper=slots.filter(x=>x-sector(x)>3)
+const pick=deeper.length?deeper:slots
+let first=pick[Math.floor(Math.random()*pick.length)]
+slots.splice(slots.indexOf(first),1)
+let others=slots.filter(x=>sector(x)!==sector(first)&&x-sector(x)>3)
+if(!others.length)others=slots.filter(x=>sector(x)!==sector(first))
+let far=(others.length?others:slots).reduce((best,x)=>Math.abs(21-Math.abs(x-first))<Math.abs(21-Math.abs(best-first))?x:best)
+beasts[first]=3;beasts[far]=4
+slots.filter(x=>x!==far).forEach((x,k)=>beasts[x]=k%3)
+if(map>=3){
+ beasts[first]=map;beasts[far]=map===6?7:map+1
+ tiles.forEach((v,x)=>{if(v==='zindan')beasts[x]=3+Math.floor(Math.random()*5)})
+}
+const regions=[],zones={}
+tiles.forEach((v,x)=>{if(v==='ev'){
+ if(!regions.length||regions.at(-1).length===2)regions.push([])
+ zones[x]=regions.length-1;regions.at(-1).push(x)
+}})
+return {uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),speed:1,climate:-1,stance:0,pacts:{},cfg:{count,map,bots,level,rule},homes,humans:count-bots,badges:seats.map(()=>[]),missions:seats.map(()=>[]),weather:[],series:seats.map(()=>0),draws:0,match:1,votes:seats.map(()=>false),regions,zones,names:['Mavi','Kızıl','Zümrüt','Mor'].slice(0,count),beasts,events:[{r:1,text:"Oyun başladı · İlk hamle Mavi’de",cat:"genel",id:0}],tiles,owners:{},p:homes.map(pos=>({pos,sent:false,sabotage:false,risk:false,ready:1,tree:[0,0],debt:0,pack:[],role:-1,pet:-1,runes:[],lvl:1,xp:0,perks:[],def:0,bag:[],worn:[-1,-1],g:400,h:100,hp:100,a:12,c:100,w:0})),t:0,r:1,phase:'class',log:'Mavi karakter seçiyor.',die:0}
+}
+
+function level(s,i){return Object.values(s.owners).reduce((n,o)=>n+(o.i===i&&!o.loan?o.l:0),0)}
+function points(s,i){
+ let p=s.p[i]
+ return [Math.min(500,Math.floor((p.g+balanceSheet(s,i)-p.debt-Object.values(s.owners).filter(o=>o.i===i&&o.loan).length*150)/10)+30*level(s,i)),Math.min(500,Math.round(Math.min(p.c,150)*1.5+22*p.w+4*(p.a-12)+.8*(p.h-100)))]
+}
+function score(s,i){let [econ,battle]=points(s,i);return econ+battle}
+
+function playAction(s,i,k){
+ const now=Date.now()
+ if(s.cue361?.until>now)return
+ delete s.cue361
+ const landing=k==='tick'&&s.move&&now>=s.move.at
+ const tilePos=landing?(s.p[i].pos+s.die)%42:null
+ const tile=landing?s.tiles[tilePos]:null,seq=s.chest351?.seq
+ const round=s.r
+ const before=[s.phase,s.t,s.events.length,s.p[i]?.g,s.p[i]?.hp,s.f?.pending,s.f?.hit,s.p[i]?.worn?.join()].join('/')
+ const previousReport=s.report451
+ act(s,i,k)
+ if(s.report451&&s.report451!==previousReport){
+ const start=Date.now(),report=s.report451
+ s.cue361={start,until:start+(report.loot.length?5700:3800),kind:'boss',round,i,report,text:report.name}
+ return
+ }
+ if(k&&k!=='tick'&&!s.move&&before!==[s.phase,s.t,s.events.length,s.p[i]?.g,s.p[i]?.hp,s.f?.pending,s.f?.hit,s.p[i]?.worn?.join()].join('/')){
+ s.audio362={seq:(s.audio362?.seq||0)+1,at:now,key:k.split(/[0-9|:-]/)[0]}
+ }
+ const prize=s.chest351?.seq!==seq?s.chest351:null
+ if(!landing&&!prize)return
+ const fight=s.f?.type
+ const kind=prize?'sandık':fight||tile
+ const details={
+ 'ev':s.owners[tilePos]?(s.owners[tilePos].i===i?'Kendi mülkün · Geliştirme fırsatı':s.names[s.owners[tilePos].i]+' mülkü · Kira veya savaş'):'Sahipsiz mülk · '+(landing?landCost(s,tilePos):0)+' altın',
+ 'kristal':'Saldırı, can veya altın seç',
+ 'düello':s.f?.labels?.[s.f?.target]+' ile karşılaştı',
+ 'kuşatma':'Rakip kalesine saldırı',
+ 'arena':'Klon rakibin hazırlanıyor',
+ 'canavar':s.f?.labels?.[s.f?.target],
+ 'zindan':'Zindana giriş',
+ 'mezarlık':'Lanetli bir seçim',
+ 'şans':'Şansını dene veya güvenli yolu seç'
+ }
+ const resolved=!fight&&!['ev','kristal','chance','depth'].includes(s.phase)
+ const text=resolved?s.log:details[kind]||sites[tile]||s.log
+ const duration=prize?5100:fight?1800:resolved?2850:2250
+ const start=Date.now()
+ s.cue361={start,until:start+duration,kind,tilePos,i,round,text:landing&&s.hazard4?s.hazard4+' · '+text:text,prize}
+ if(s.f)s.f.at+=duration
+}
+function act(s,i,k){
+if(s.phase==='end'){
+ if(k!=='again'||!s.p[i]||s.votes[i])return
+ s.votes[i]=true
+ if(s.votes.slice(0,s.humans).every(Boolean)){
+  let fresh=game(s.cfg)
+  Object.assign(fresh,{badges:s.badges,series:s.series,draws:s.draws,match:s.match+1,names:s.names,ready:s.ready})
+  fresh.events[0].text='Rövanş · '+fresh.match+'. maç · İlk hamle '+s.names[0]
+  fresh.log=s.names[0]+' karakter seçiyor.'
+  for(const key of Object.keys(s))delete s[key]
+  Object.assign(s,fresh)
+ }
+ return
+}
+if(s.phase==='trade'&&k==='cancel'&&s.offer.seller===i){s.t=i;s.offer=null;s.phase='roll';s.log='Teklif geri çekildi.';return}
+if(i!==s.t)return
+const next=(i+1)%s.p.length
+let p=s.p[i],o=s.owners[p.pos],f=s.f,j=f?.target??(s.phase==='ev'&&o?o.i:next),q=s.p[j]
+function note(text,cat='genel',id=i,special=false){s.events.push({r:s.r,text,cat,id,special})}
+function heal(n,reason){let old=p.hp;p.hp=Math.min(p.h,p.hp+n);note(s.names[i]+' · '+reason+' · '+old+' → '+p.hp+' can','savaş')}
+function loot(rare=false){
+ const extra=drawItem(p,rare)
+ note(s.names[i]+' · '+extra,'ekonomi')
+ const r=Math.random(),base=Math.random()<.5?0:3
+ let n=r>=(rare?.75:.97)?(base?7:6):base+(!rare&&r<.55?0:r<.88?1:2)
+ if(rare&&s.f?.boss&&s.report451)s.report451.loot.push(extra,item(n)+(p.bag.includes(n)?' · Tekrar +60 altın':tier(n)>tier(p.worn[slotOf(n)])?' · Kuşanıldı':' · Çantada'))
+ if(!s.f){
+ s.chest351={seq:(s.chest351?.seq||0)+1,at:Date.now(),owner:s.names[i],n,extra,
+ status:p.bag.includes(n)?'Tekrar · +60 altın':tier(n)>tier(p.worn[slotOf(n)])?'Kuşanıldı':'Çantaya eklendi',
+ coins:s.phase==='move'&&s.tiles[p.pos]==='sandık'?160:0}
+ }
+if(p.bag.includes(n)){p.g+=60;note(s.names[i]+' · '+gear[n]+' tekrar çıktı · +60 altın','ekonomi');return}
+ p.bag.push(n)
+ const better=tier(n)>tier(p.worn[slotOf(n)])
+ if(better)equip(p,n)
+ note(s.names[i]+' · '+item(n)+(better?' kuşanıldı':' çantada'),'ekonomi')
+}
+function awards(id){
+ const player=s.p[id],steps=progress(s,id)
+ quests.forEach(([title,target,gold],n)=>{
+  if(steps[n]<target||s.missions[id].includes(n))return
+  s.missions[id].push(n);player.g+=gold
+  note(s.names[id]+' · Görev tamamlandı · '+title+' · +'+gold+' altın','ekonomi',id,true)
+ })
+ ;[player.w>0,player.bossWin,complete(s,id)>0,player.bag.some(n=>n>=6),player.destroyed,s.winner===id].forEach((ok,n)=>{
+  if(!ok||s.badges[id].includes(n))return
+  s.badges[id].push(n);note(s.names[id]+' · Başarım · '+badges[n],'genel',id,true)
+ })
+}
+function finish(log,cat='ekonomi'){
+ if(!p.quest4&&p.w>=2&&level(s,i)>=2){p.quest4=true;p.g+=135;note('Sınır beyi görevi tamamlandı · +135 altın')}
+
+if(s.f){let b=s.f;note('Savaş raporu · '+b.labels[i]+' / '+b.labels[j]+' · Hasar '+b.total.join(' / ')+' · Darbe '+b.hits.join(' / ')+' · Kalan can '+b.x+' / '+b.y,'savaş',i,true)}
+note(cat==='savaş'&&s.f?log:s.names[i]+' · '+log,cat)
+awards(i);if(s.f?.duel)awards(j);s.log=log;s.f=null;s.phase='roll';s.used=false;s.potion=false;s.traded=false;s.stance=0;s.offered=false
+let loser=s.p.findIndex(x=>x.g<0||x.c<=0)
+const goal=s.p.findIndex((v,n)=>s.cfg.rule===2?complete(s,n)>=2:s.cfg.rule===3&&v.w>=5)
+if(loser>=0||goal>=0||next===0&&s.r===limit(s)){
+ s.phase='end'
+ let top=s.p.map((_,id)=>id).filter(id=>id!==loser).sort((a,b)=>score(s,b)-score(s,a))
+ s.winner=goal>=0&&loser<0?goal:loser>=0&&s.p[loser].c<=0?i:top.length>1&&score(s,top[0])===score(s,top[1])?-1:top[0]
+ s.reason=loser<0?(goal>=0?(s.cfg.rule===2?'İki bölge tamamlandı':'Beş savaş kazanıldı'):limit(s)+' tur tamamlandı'):s.names[loser]+(s.p[loser].c<=0?' kalesini kaybetti':' iflas etti')
+ if(s.winner>=0){s.series[s.winner]++;awards(s.winner)}else s.draws++
+ s.log+=' '+(s.winner>=0?s.names[s.winner]+' kazandı!':'Beraberlik!')
+ note('Maç sonu · '+s.log+' · '+s.p.map((_,id)=>score(s,id)).join(' / '));return}
+let xp=30+(s.bonus||0);s.bonus=0;if(p.lvl>=8){advance();return}p.xp+=xp
+note(s.names[i]+' · +'+xp+' deneyim')
+if((p.xp>=100||s.r%3===0)&&p.perks.length<talents.length-2){
+ p.lvl++;p.xp=p.lvl===8?0:Math.max(0,p.xp-100);s.phase='perk';s.options=[]
+ const pool=talents.map((_,n)=>n).filter(n=>!p.perks.includes(n))
+ while(s.options.length<3)s.options.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+ s.log=s.names[i]+' · Seviye '+p.lvl+' · Bir yetenek seç';return
+}
+advance()
+}
+function advance(){
+ j=next;q=s.p[j];s.phase='roll';s.t=j;if(!j)s.r++
+for(const [ids,until] of Object.entries(s.allies4||{}))if(until>=s.r&&ids.split('-').includes(String(j))){
+ q.g+=15;q.hp=Math.min(q.h,q.hp+3);note(s.names[j]+' · İttifak desteği +15 altın, +3 can')
+ }
+ q.sent=false;q.sabotage=false;q.risk=false
+if(!j){
+ s.climate=s.r%2===0?Math.floor(Math.random()*climates.length):-1
+ if(s.climate>=0)note('Dünya · '+climates[s.climate])
+ for(let [id,v] of s.p.entries()){
+ if(s.climate===0)v.g+=150
+ if(s.climate===5)note(s.names[id]+' · '+drawItem(v))
+ if(s.climate===7)v.g+=40*Object.values(s.owners).filter(o=>o.i===id&&!o.loan).length
+ }
+ if(!s.raid&&[4,12].includes(s.r)){s.raid={hp:s.p.length*75,hits:s.p.map(()=>0)};note('Dünya bossu · Gölge Titanı uyandı!')}
+}
+q.hp=Math.max(1,Math.min(q.h,q.hp+8*countOf(q,4)-3*active(q).filter(v=>v.curse).length))
+ for(let [key,until] of Object.entries(s.pacts)){
+  if(until<s.r){delete s.pacts[key];note(key.split('-').map(n=>s.names[n]).join(' ve ')+' · Anlaşma sona erdi')}
+ }
+ if(!j&&[5,10,15,20].includes(s.r)){
+  let pool=world.map((_,n)=>n).filter(n=>!s.weather.includes(n))
+  let n=pool[Math.floor(Math.random()*pool.length)];s.weather.push(n)
+  note('Dünya olayı · '+world[n],'genel',j,true)
+  s.p.forEach(v=>{
+   if(n===0)v.g+=100
+   if(n===1)v.hp=Math.min(v.h,v.hp+30)
+   if(n===2)v.a+=2
+   if(n===3)v.g+=120
+   if(n===4)v.c=Math.min(maxFort(v),v.c+25)
+   if(n===5)v.def++
+  })
+ }
+ let bonus=40*complete(s,j);let gain=35+bonus+15*level(s,j)+0+(q.perks.includes(3)?20:0)
+gain=Math.round((gain+25*countOf(q,3)+bonusOf(q,3)*10)*(q.role===3?1.2:1)*(s.climate===3?.5:1))
+if(q.role===7||q.role===9)q.hp=Math.min(q.h,q.hp+(q.role===7?8:12))
+ if(q.role===11)gain+=18
+ if(q.path===2)gain+=25+q.role%5*4
+if(q.deposit&&s.r>=q.deposit){q.deposit=0;q.g+=255;note(s.names[j]+' · Vade doldu +255')}
+ if(q.firm){let revenue=45+(q.route?Math.max(0,routes(s,j)-1)*18:0),tax=Math.ceil(revenue*.15);gain+=revenue-tax;note(s.names[j]+' · Şirket +'+revenue+' · Vergi −'+tax)}
+ if(q.borrow){let b=q.borrow,n=Math.min(q.g+gain,55,b.due);q.g-=n;s.p[b.from].g+=n;b.due-=n;note(s.names[j]+' → '+s.names[b.from]+' · Taksit '+n);if(!b.due)q.borrow=null}
+gain+=(built(q,4)?25:0)+(built(q,5)?35:0)
+ if(built(q,8))q.c=Math.min(maxFort(q),q.c+8)
+gain+=stone(q,2)*10+relicBonus(q,1)+24*crest(q,8)+10*q.perks.filter(n=>n>=144).length
+ q.hp=Math.min(q.h,q.hp+9*crest(q,9)+relicBonus(q,3))
+if(q.debt){let fee=Math.min(60,q.debt,q.g+gain);q.debt-=fee;q.g-=fee;note(s.names[j]+' · Kredi taksiti −'+fee+' · Kalan '+q.debt)}
+ q.g+=gain;note(s.names[j]+' · Sıra geliri +'+gain+' altın'+(bonus?' (bölge +'+bonus+')':''),'ekonomi',j)
+ if(q.pet===2){q.g+=20;note(s.names[j]+' · Tilki +20 altın','ekonomi',j)}
+ if(q.perks.includes(4)&&q.hp<q.h){let old=q.hp;q.hp=Math.min(q.h,q.hp+12);note(s.names[j]+' · Şifa +'+(q.hp-old),'savaş',j)}
+}
+function fight(type){
+ const duel=type==='düello'
+ const clone=type==='arena'?JSON.parse(JSON.stringify(q)):null
+ const rival=clone||(duel?q:null)
+ const monster=type==='canavar'
+ const shade4=monster&&!s.run&&night4(s)&&(s.beasts[p.pos]??0)<3
+ const legend4=shade4&&(s.r+p.pos)%3===0
+ const species=s.run?(s.run.depth===5?7:s.run.depth===4?3+Math.floor(Math.random()*4):Math.floor(Math.random()*3)):monster?(legend4?7:shade4?5:s.beasts[p.pos]??0):-1,boss=species>=3
+ const enemy=clone?s.names[j]+' (Klon)':duel?s.names[j]:monster?(legend4?'Ay Yutan':shade4?'Gece Avcısı':enemies[species]):'Muhafız'
+ const hp=rival?rival.h:monster?[60,48,82,95,115,105,130,120][species]+s.r*5:type==='mülk'?45+20*o.l+(o.guard?30:0):90+4*(fort(q)-1)+(built(q,1)?40:0)-(built(p,7)?35:0)
+ const power=rival?rival.a:monster?[6,9,5,12,10,13,9,15][species]+s.r+(s.climate===1?6:0):type==='mülk'?7+3*o.l+(o.guard?4:0):14+(built(q,0)?3:0)
+ if(type==='kuşatma'&&built(q,3)){p.hp=Math.max(1,p.hp-15);note('Tuzak · −15 can','savaş')}
+note(s.names[i]+' → '+enemy+' · '+type+' başladı','savaş')
+ s.history=[];s.phase='fight';s.f={total:[0,0],target:j,hits:[0,0],species,boss,legend4,shade4,type,duel,clone,side:i,labels:s.names.map((n,id)=>id===j?enemy:n),max:[p.h,hp],x:p.hp,y:rival?rival.hp:hp,b:power,hit:false,at:Date.now()+2100}
+}
+switch(s.phase){
+case 'depth':{
+ const d=s.run
+ if(k==='leave'){
+ p.g+=d.gold;let text='Zindandan ayrıldı · +'+d.gold
+ if(d.depth>=3)text+=' · '+drawItem(p,true)
+ s.run=null;finish(text);return}
+ if(k==='detour'&&d.depth<4&&!d.detour){
+ d.detour=true;d.rooms[d.depth]=2;d.gold+=165;note('Gizli mahzen · Muhafızı yen, 165 ek hazineyi koru')
+ }else if(k!=='deeper'||d.depth>=5)return
+ let room=d.rooms[d.depth++];note('Kat '+d.depth+' · '+chambers[room])
+ if(room===0){heal(20,'Gizli oda');d.gold+=110;return}
+ if(room===1){p.hp=Math.max(1,p.hp-18);d.gold+=130;return}
+ fight('canavar');return}
+
+case 'chance':
+ if(s.deal){
+ if(s.deal==='curse'){if(!['safe','risk'].includes(k))return;s.deal=null;if(k==='safe'||p.hp<=15)finish('Mezarlığı geçti');else{p.hp=Math.max(1,p.hp-15);finish('Mezarlık · '+drawItem(p,true,true))}return}
+ let market=s.deal==='market',cost=market?80:60
+ if(k==='safe'){s.deal=null;finish('Teklif geçildi');return}
+ if(k!=='risk')return
+ s.deal=null
+ if(p.g<cost){finish('Yetersiz altın');return}
+ p.g-=cost
+ if(market)finish('Borsa −80 · '+drawItem(p,true))
+ else {let won=Math.random()<.5;if(won)p.g+=150;finish('Kumarhane · '+(won?'+90':'−60'))}
+ return
+ }
+ if(k==='safe'){p.g+=80;finish('Güvenli ödül +80');return}
+ if(k==='risk'){if(Math.random()<.55){p.relic=(p.relic||0)+6;finish('Efsanevi kalıntı · Güneş taşı +6 hasar')}else{p.hp=Math.max(1,p.hp-25);finish('Tuzak −25 can')}}return
+case 'auction':{
+ let u=s.auction
+ if(k==='bid'&&p.g>=bid(s)){u.amount=bid(s);u.best=i;note(s.names[i]+' · Teklif '+u.amount)}
+ else if(k==='fold')u.left=u.left.filter(x=>x!==i)
+ else return
+ let z=next
+ while(u.left.length&&!u.left.includes(z))z=(z+1)%s.p.length
+ if(u.left.length&&z!==u.best){s.t=z;return}
+ if(u.best!=null){s.p[u.best].g-=u.amount;s.owners[u.x]={i:u.best,l:1};note(s.names[u.best]+' · İhale '+u.amount+' altın')}
+ s.t=u.start;s.auction=null;s.phase='ev';return act(s,s.t,'closeAuction')
+}
+case 'class':{
+ const [choice,raw='',style='000']=String(k).split('|')
+ const role=roles.findIndex((_,n)=>choice==='class'+n)
+ if(role<0)return
+ const nick=raw.normalize('NFC').replace(/[^a-zA-Z0-9çÇğĞıİöÖşŞüÜ _-]/g,'').trim().slice(0,12)
+ if(nick&&s.match===1)s.names[i]=nick
+ if(s.names.slice(0,i).includes(s.names[i]))s.names[i]=s.names[i].slice(0,9)+' '+(i+1)
+ p.role=role
+ const look=/^[0-3]{3}$/.test(style)?style:'000'
+ p.look4={skin:+look[0],flag:+look[1],crest:+look[2]}
+ if(role===0)p.a+=4
+ if(role===1){p.hp+=30;p.h+=30;p.def++}
+ note(s.names[i]+' · '+roles[role]+' seçildi')
+ s.t=next;s.phase=next?'class':'roll';s.log=next?s.names[next]+' karakter seçiyor.':'İlk hamle '+s.names[0]+' oyuncusunda.';return}
+case 'perk':{
+ const n=s.options.find(n=>k==='perk'+n)
+ if(n===undefined)return
+ p.perks.push(n);s.options=[]
+if(n>=72){
+ let a=Math.floor((n-72)/12)
+ if(a===0)p.a++
+ if(a===1){p.h+=10;p.hp+=10}
+ if(a===2)p.def++
+ if(a===3)p.g+=90
+ if(a===4)p.c=Math.min(maxFort(p),p.c+12)
+ if(a===5)heal(30,'Deniz')
+ }
+if(n>=9&&n<69){let m=(n-9)%12;if(!m)p.a+=2;if(m===1)p.def++;if(m===2){p.h+=15;p.hp+=15}}
+ if(n===0)p.a+=3
+ if(n===1)p.def++
+ if(n===2){p.h+=20;p.hp+=20}
+ if(n===5)p.g+=230
+ s.log=s.names[i]+' · '+talents[n];note(s.log);advance();return}
+case 'trade':{
+ const {seller,x,price}=s.offer
+ if(!['accept','decline'].includes(k))return
+if(s.offer.credit){
+ if(k==='accept'&&!p.borrow&&s.p[seller].g>=200){p.borrow={from:seller,due:220};p.g+=200;s.p[seller].g-=200;note('Borç anlaşması imzalandı')}else note('Borç reddedildi')
+ s.offer=null;s.phase='roll';s.t=seller;return}
+if(s.offer.swap){
+ let {swap,y}=s.offer,other=s.p[seller]
+ if(k==='accept'){
+ if(swap==='g')[other.pack[x],p.pack[y]]=[p.pack[y],other.pack[x]]
+ else {s.owners[x].i=i;s.owners[y].i=seller}
+ }
+ s.log=k==='accept'?'Takas tamamlandı':'Takas reddedildi';note(s.log)
+ s.offer=null;s.phase='roll';s.t=seller
+ if(s.cfg.rule===2&&[i,seller].some(n=>complete(s,n)>=2)){s.t=i;finish(s.log)}
+ return
+}
+if(s.offer.goods!=null){
+ let a=s.p[seller],id=s.offer.goods,v=a.pack[id]
+ if(k==='accept'&&p.g>=price&&p.pack.length<12&&v&&!v.on){p.g-=price;a.g+=price;p.pack.push(a.pack.splice(id,1)[0]);note(s.names[i]+' · '+label(v)+' satın aldı')}
+ else note('Eşya teklifi reddedildi')
+ s.offer=null;s.t=seller;s.phase='roll';return
+}
+ if(s.offer.pact){
+  const until=Math.min(limit(s),s.r+2)
+  if(k==='accept'){
+ s.pacts[pair(seller,i)]=until
+ if(s.offer.alliance){(s.allies4??={})[pair(seller,i)]=until;note('Müttefikler · Her tur +15 altın ve +3 can')}
+ }
+  s.log=s.names[seller]+' ve '+s.names[i]+(k==='accept'?' · '+until+'. tur sonuna dek saldırmazlık':' · Anlaşma reddedildi')
+  note(s.log);s.offer=null;s.phase='roll';s.t=seller;return
+ }
+ let ok=k==='accept'&&p.g>=price&&s.owners[x]?.i===seller
+ if(ok){p.g-=price;s.p[seller].g+=price;s.owners[x].i=i}
+ s.log=s.names[i]+(ok?' · #'+(x+1)+' numaralı mülkü '+price+' altına aldı.':' teklifi reddetti.')
+ note(s.log,'ekonomi');if(ok)awards(i)
+ if(ok&&s.cfg.rule===2&&complete(s,i)>=2){s.offer=null;finish('Fetih hedefi tamamlandı.','genel');return}
+ s.offer=null;s.phase='roll';s.t=seller;return}
+case 'roll':
+ if(/^guard-[0-9]{1,2}$/.test(k)){
+ let v=s.owners[+k.slice(6)]
+ if(v&&v.i===i&&!v.guard&&!v.loan&&p.g>=125){v.guard=true;p.g-=125;note('Mülk muhafızı · +30 can ve +4 saldırı')}
+ return}
+ if(/^ally[0-3]$/.test(k)&&!s.offered){
+ let id=+k[4]
+ if(id!==i&&s.p[id]&&!truce(s,i,id)){
+ s.offered=true;s.offer={seller:i,pact:true,alliance:true};s.phase='trade';s.t=id;s.log=s.names[i]+' ittifak teklif etti.'}
+ return}
+ if((k==='herbs'||k==='merchant')&&merchant4(s)&&p.merchant4!==s.r){
+ const cost=k==='herbs'?55:135
+ if(p.g>=cost&&(k!=='merchant'||p.pack.length<12)){
+ p.g-=cost;p.merchant4=s.r
+ if(k==='herbs')heal(35,'Gezgin şifacı');else note('Gezgin tüccar · '+drawItem(p,true))
+ }
+ return}
+if(/^gem-[0-9]{1,2}-[012]$/.test(k)){
+ let [,id,n]=k.split('-'),v=p.pack[id]
+ if(v&&v.gem==null&&p.g>=120){v.gem=+n;p.g-=120;note('Taş takıldı · '+label(v))}return}
+ if(/^fuse-[0-9]{1,2}-[0-9]{1,2}$/.test(k)){
+ let [,x,y]=k.split('-'),a=p.pack[x],b=p.pack[y]
+ if(canFuse(a,b)&&p.g>=80){a.rank++;a.plus=Math.max(a.plus,b.plus);a.curse=false;p.pack.splice(+y,1);p.g-=80;note('Birleştirildi · '+label(a))}return}
+if(k==='chart'&&p.g>=90){p.g-=90;delve(s);s.run.rooms[1]=0;note('Hazine haritası −90 · Gizli geçit bulundu');return}
+if(k==='fort'&&fort(p)<10&&p.g>=upgrade(p)){
+ p.g-=upgrade(p);p.fort=fort(p)+1;p.c=Math.min(maxFort(p),p.c+10);note('Kale seviye '+p.fort);return}
+ if(/^plan[0-8]$/.test(k)){
+ let n=+k[4];if(!allowed(p,n))return
+ p.g-=fortPlans[n][2];(p.buildings??=[]).push(n);note(fortPlans[n][0]+' inşa edildi');return}
+if(k==='firm'&&!p.firm&&p.g>=300){p.firm=true;p.g-=300;note('Şirket kuruldu · −300');return}
+if(k==='route'&&p.firm&&!p.route&&routes(s,i)>=2&&p.g>=160){p.route=true;p.g-=160;note('Ticaret yolu kuruldu · −160');return}
+if(k==='invest'&&!p.deposit&&p.g>=200&&s.r+3<=limit(s)){p.deposit=s.r+3;p.g-=200;note('Vadeli hesap · −200');return}
+if(k==='insure'&&!p.insured&&p.g>=60){p.insured=true;p.g-=60;note('İlk yenilgin sigortalı · −60');return}
+if(/^lend[0-3]$/.test(k)&&!s.traded&&p.g>=200&&s.r+4<=limit(s)){
+ let b=+k[4];if(b===i||!s.p[b]||s.p[b].borrow)return
+ s.traded=true;s.offer={seller:i,credit:true};s.t=b;s.phase='trade';s.log=s.names[i]+' 200 altın borç veriyor · 4 turda 4 × 55 geri öde';note(s.log);return}
+if(/^path[012]$/.test(k)&&p.path==null&&p.lvl>=2&&p.role>=0){
+ p.path=+k[4];if(p.path===1){let v=20+p.role%4*5;p.h+=v;p.hp+=v}
+ note(s.names[i]+' · '+pathText(p,p.path));return}if(typeof k==='string'&&!s.traded&&/^swap-[mg]-[0-9]+-[0-3]-[0-9]+$/.test(k)){
+ const [,kind,x,b,y]=k.split('-'),buyer=+b,r=s.p[buyer]
+ if(!r||buyer===i)return
+ const goods=kind==='g',a=goods?p.pack[x]:s.owners[x],z=goods?r.pack[y]:s.owners[y]
+ if(!a||!z||(goods?a.on||z.on:a.i!==i||z.i!==buyer||a.loan||z.loan))return
+ s.traded=true;s.offer={swap:kind,x:+x,y:+y,seller:i};s.phase='trade';s.t=buyer
+ s.log=s.names[i]+' teklif ediyor · '+(goods?label(a)+' ↔ '+label(z):'#'+(+x+1)+' ↔ #'+(+y+1))
+ note(s.log);return
+}
+if(typeof k!=='string')return
+if(k==='raid'&&s.raid&&!p.sent){p.sent=true;addRaid(s,i,p.a+bonusOf(p,0)+5,note);return}
+if(k==='loan'&&!p.debt){p.debt=360;p.g+=300;note('Kredi +300 · 6 × 60 altın');return}
+if(/^tree[01]$/.test(k)&&p.lvl>1+p.tree[0]+p.tree[1]){p.tree[+k[4]]++
+ if(k==='tree0'){if(p.role===0)p.a++;if(p.role===1){p.h+=8;p.hp+=8}if(p.role===2)p.a+=2;if(p.role===3)p.g+=100;if(p.role===4)p.a++;if(p.role===5)p.def++;if(p.role>=6)p.a++}
+ note(branches[p.role]+' · '+p.tree.join('/'));return}
+if(/^(mort|raidland|build)-\d+$/.test(k)){
+ let [op,x]=k.split('-'),v=s.owners[x]
+ if(!v)return
+ if(op==='mort'&&v.i===i&&(!v.loan||p.g>=v.loan)){p.g+=v.loan?-v.loan:120;v.loan=v.loan?0:150;note('#'+(+x+1)+(v.loan?' ipotek edildi +120':' ipotek kaldırıldı −150'))}
+ if(op==='build'&&v.i===i&&!v.loan&&v.l<5&&p.g>=180&&!s.used){s.used=true;p.g-=180;v.l++;note('#'+(+x+1)+' · '+['','','Ev','Malikâne','Kule','Kale'][v.l]+' −180')}
+ if(op==='raidland'&&v.i!==i&&!truce(s,i,v.i)&&!p.sabotage&&v.l>1&&p.g>=160){p.sabotage=true;p.g-=160;v.l--;note('#'+(+x+1)+' sabotaj −1 seviye · −160 altın')}
+ return
+}
+if(/^(put|forge|cashout|give)-\d+(-[0-3])?$/.test(k)){
+ let [op,id,b]=k.split('-'),v=p.pack[id]
+ if(!v)return
+ if(op==='put'){let was=v.on;p.pack.forEach(a=>{if(a.slot===v.slot)a.on=false});v.on=!was;note(label(v)+(v.on?' kuşanıldı':' çıkarıldı'))}
+ if(op==='forge'&&p.g>=100&&v.plus<5){p.g-=100;v.plus++;note(label(v)+' · −100 altın')}
+ if(op==='cashout'&&!v.on){p.g+=price(v);p.pack.splice(+id,1);note('Satış +'+price(v))}
+ if(op==='give'&&!v.on&&!s.traded&&s.p[b]&&+b!==i){s.traded=true;s.offer={goods:+id,seller:i,price:150};s.phase='trade';s.t=+b;s.log=s.names[i]+' → '+s.names[b]+' · '+label(v);note(s.log)}
+ return
+}
+
+if(typeof k==='string'&&/^stance[012]$/.test(k)){s.stance=Number(k[6]);return}
+if(typeof k==='string'&&/^pact[0-3]$/.test(k)&&!s.offered){
+ const other=Number(k[4])
+ if(!s.p[other]||other===i||truce(s,i,other))return
+ s.offered=true;s.offer={seller:i,pact:true};s.t=other;s.phase='trade'
+ s.log=s.names[i]+' → '+s.names[other]+' · '+Math.min(limit(s),s.r+2)+'. tur sonuna kadar saldırmazlık teklifi'
+ note(s.log);return
+}
+if(typeof k==='string'&&/^sell-[0-9]+-[0-9]+-[0-9]+$/.test(k)&&!s.traded){
+ const [,x,buyer,price]=k.split('-').map(Number)
+ if(s.owners[x]?.loan||s.owners[x]?.i!==i||!s.p[buyer]||buyer===i||![120,180,240,360,480].includes(price)||s.p[buyer].g<price)return
+ s.traded=true;s.offer={seller:i,x,price};s.t=buyer;s.phase='trade'
+ s.log=s.names[i]+' → '+s.names[buyer]+' · #'+(x+1)+' (Sv '+s.owners[x].l+') · '+price+' altın'
+ note(s.log,'ekonomi');return}
+if(p.pet===-1&&pets.some((_,n)=>k==='pet'+n)){
+ p.pet=Number(k[3]);note(s.names[i]+' · '+pets[p.pet]+' seçildi · '+benefits[p.pet]);return
+}
+if(p.runes.length<Math.min(2,p.lvl-1)&&runes.some((_,n)=>k==='rune'+n&&!p.runes.includes(n))){
+ let n=Number(k[4]);p.runes.push(n);note(s.names[i]+' · '+runes[n]+' · '+powers[n])
+ awards(i);if(p.runes.length===2)note(s.names[i]+' · '+combos[combo(p)],'savaş',i,true)
+ return
+}
+if(k==='chest'&&!s.used&&p.g>=120&&p.bag.length<8){s.used=true;p.g-=120;note(s.names[i]+' · Ekipman sandığı −120 altın','ekonomi');loot();awards(i);return}
+if(typeof k==='string'&&k.startsWith('wear')){
+ const n=p.bag.find(n=>k==='wear'+n)
+ if(n!==undefined&&!p.worn.includes(n)){equip(p,n);note(s.names[i]+' · '+item(n)+' kuşanıldı','ekonomi')}
+ return}
+if((k==='small'||k==='big')&&p.hp<p.h&&!s.potion){
+let cost=k==='small'?60:100
+if(p.g<cost)return
+p.g-=cost;s.potion=true;note(s.names[i]+' · İksir −'+cost+' altın','ekonomi');heal(k==='small'?25:50,'İksir');return}
+if(!s.used&&p.g>=150&&(k==='sword'||k==='wall'&&p.c<maxFort(p))){p.g-=150;s.used=true;if(k==='sword')p.a+=4;else p.c=Math.min(maxFort(p),p.c+30);note(s.names[i]+(k==='sword'?' · Kılıç +4':' · Kale '+p.c)+' · −150 altın','ekonomi');return}
+if(k==='lucky'&&p.perks.includes(69)&&s.r>=(p.lucky||0)){p.lucky=s.r+3;s.die=1+Math.floor(Math.random()*6);s.phase='reroll';return}
+if(k==='roll')s.die=1+Math.floor(Math.random()*6)
+else if((k==='short'||k==='long')&&p.g>=80){
+ p.g-=80;s.die=(k==='short'?1:4)+Math.floor(Math.random()*3)
+ note(s.names[i]+(k==='short'?' · Kısa':' · Uzun')+' zar −80 altın','ekonomi')
+}else if(typeof k==='string'&&/^pick[1-6]$/.test(k)&&p.g>=180){
+ p.g-=180;s.die=Number(k[4]);note(s.names[i]+' · Seçimli zar −180 altın','ekonomi')
+}else return
+s.phase='move'
+s.move={start:Date.now(),at:Date.now()+SPIN+s.die*STEP+PAUSE}
+return
+case 'reroll':
+ if(!['keep','retry'].includes(k))return
+ if(k==='retry')s.die=1+Math.floor(Math.random()*6)
+ s.phase='move';s.move={start:Date.now(),at:Date.now()+SPIN+s.die*STEP+PAUSE};return
+case 'move':
+if(k!=='tick'||Date.now()<s.move.at)return
+s.move=null
+let lap=(p.pos-s.homes[i]+42)%42+s.die>=42
+p.pos=(p.pos+s.die)%42
+let tile=s.tiles[p.pos];s.log=s.names[i]+' • '+s.die+' adım • '+tile
+note(s.log+' · Kare '+(p.pos+1)+(s.stance?' · '+stances[s.stance]:''))
+if(p.pos===hazard4(s)&&!s.homes.includes(p.pos)){
+ const tax=s.cfg.map===1||s.cfg.map===6
+ const loss=tax?Math.min(25,p.g):Math.min(p.hp-1,4+s.cfg.map)
+ if(tax)p.g-=loss;else p.hp-=loss
+ s.hazard4=hazards4[s.cfg.map]+' −'+loss+(tax?' altın':' can')
+ note(s.hazard4)
+ }else s.hazard4=''
+ if(p.pos===s.homes[i])heal(40,'Kendi kalesi')
+if(lap)heal(20,'Tam tur')
+if(tile==='arena'){
+ const others=s.p.map((_,id)=>id).filter(id=>id!==i)
+ j=others[Math.floor(Math.random()*others.length)];q=s.p[j]
+ fight('arena')
+}
+else if(s.p.some((v,n)=>n!==i&&v.pos===p.pos&&!truce(s,i,n))){
+ j=s.p.findIndex((v,n)=>n!==i&&v.pos===p.pos&&!truce(s,i,n));q=s.p[j];fight('düello')}
+else if(tile==='kale'){
+ j=s.homes.indexOf(p.pos);q=s.p[j];if(truce(s,i,j))finish('Anlaşma · Kaleden güvenle geçtin.','genel');else if(j!==i)fight('kuşatma')
+ else finish('Kendi kalesine ulaştı.','genel')
+}
+else if(tile==='ev'&&s.owners[p.pos]&&truce(s,i,s.owners[p.pos].i))finish('Anlaşma · Kira ve mülk savaşı yok.','genel')
+else if(tile==='ev'&&s.owners[p.pos]?.loan)finish('İpotekli mülk · Kira yok')
+else if(tile==='zindan')delve(s)
+else if(tile==='mezarlık'){s.phase='chance';s.deal='curse'}
+else if(tile==='hazine'){p.g+=220;finish('Hazine +220 · '+drawItem(p,true))}
+else if(tile==='şifa'){p.h+=10;p.hp=p.h;finish('Şifa tapınağı · Tam can ve +10 azami can')}
+else if(tile==='portal'){let x=s.tiles.findIndex((v,n)=>['hazine','şifa'].includes(v)&&!s.p.some(a=>a.pos===n));if(x>=0){p.pos=x;if(s.tiles[x]==='hazine'){p.g+=220;finish('Portal → Hazine +220 · '+drawItem(p,true))}else{p.h+=10;p.hp=p.h;finish('Portal → Şifa')}}else finish('Portal kapalı')}
+else if(tile==='demirci'){let v=p.pack.filter(v=>v.plus<5).sort((a,b)=>strength(b)-strength(a))[0];if(v)v.plus++;else p.a+=2;finish(v?label(v):'Demirci +2 saldırı')}
+else if(tile==='kara borsa'){s.phase='chance';s.deal='market'}
+else if(tile==='kumarhane'){s.phase='chance';s.deal='casino'}
+else if(tile==='canavar')fight(tile)
+else if(tile==='şans'){
+ let card=Math.floor(Math.random()*7),text
+ if(card===6){s.phase='chance';return}
+ if(card===0){p.g+=170;text='Kayıp kese · +170 altın'}
+ if(card===1){p.a+=3;text='Usta demirci · +3 saldırı'}
+ if(card===2){let loss=Math.min(p.g,70);p.g-=loss;text='Yol vergisi · −'+loss+' altın'}
+ if(card===3){p.h+=15;p.hp+=15;text='Yaşam pınarı · +15 can ve azami can'}
+ if(card===4){loot();text='Gezgin tüccar · Ücretsiz ekipman sandığı'}
+ if(card===5){p.def++;text='Taş tılsım · +1 savunma'}
+ finish('✦ Şans kartı · '+text,'genel')
+}
+else if(tile==='tapınak'){heal(p.h,'Tapınak');finish('Tapınakta iyileşti.','savaş')}else if(tile==='sandık'){p.g+=160;loot();finish('Sandıktan 160 altın çıktı.')}
+else s.phase=tile
+return
+case 'ev':
+if(k==='closeAuction'&&s.closed){s.closed=false;finish('İhale kapandı');return}
+if(k==='auction'&&!o){s.closed=true;s.auction={x:p.pos,start:i,left:s.p.map((_,n)=>n),amount:0};s.t=next;s.phase='auction';return}
+if(o&&o.i!==i){
+if(k==='battle')fight('mülk')
+if(k==='pay'){p.g-=rent(s,p.pos);q.g+=rent(s,p.pos);finish(s.names[j]+' oyuncusuna '+rent(s,p.pos)+' altın kira ödedi.')}return}
+if(k==='pass')finish('Mülk değişmedi.')
+if(k==='buy'&&p.g>=landCost(s,p.pos)&&(!o||o.l<5)){let cost=landCost(s,p.pos);p.g-=cost;s.owners[p.pos]={i,l:o?o.l+1:1};finish('−'+cost+' altın · Mülk seviyesi '+s.owners[p.pos].l)}
+return
+case 'kristal':
+if(k==='hp'){p.h+=25;p.hp+=25;}else if(k==='atk')p.a+=5;else if(k==='cash')p.g+=220;else return
+finish('Kristal · '+({hp:'Can +25',atk:'Saldırı +5',cash:'Altın +220'})[k],k==='cash'?'ekonomi':'savaş');return
+case 'fight':
+if(!f.x||!f.y){if(k!=='tick')return}
+else{
+if(['speed1','speed1.5','speed2'].includes(k)){let speed=Number(k.slice(5));f.at=Date.now()+Math.max(0,f.at-Date.now())*s.speed/speed;s.speed=speed;return}
+if(k==='ultimate'&&mastery(p)>=3&&!p.spent&&p.role>=0){ultimate(p,f);f.ultimateAt=Date.now();f.at=Math.max(f.at,f.ultimateAt+1400);note(ult[p.role]+' · '+ultimateInfo[p.role],'savaş',i,true);return}
+if(k==='cast'&&!f.cast&&!f.pending&&p.ready<=s.r&&p.g>=140){p.g-=140;p.ready=s.r+Math.max(2,4-Math.floor(newClass(p)/2));f.cast=true;note(skills[p.role]+' hazır · −140 altın');return}
+if(k==='drink'&&!f.drunk&&p.g>=90&&f.x<p.h){p.g-=90;f.drunk=true;heal(35,'Savaş iksiri −90');f.x=p.hp;return}
+if(k==='escape'&&!s.run&&!f.tried&&f.type==='canavar'){f.tried=true;if(Math.random()<.45){p.pos=s.homes[i];finish('Kaçış başarılı','savaş')}else note('Kaçış başarısız');return}
+}
+if(k==='skill'&&p.g>=COST&&!f.hit&&!f.pending&&f.x>0&&f.y>0){
+ p.g-=COST;f.pending=true;note(s.names[i]+' · Özel vuruş −'+COST+' altın · Kalan '+p.g,'ekonomi',i,true)
+ f.at=Math.max((f.ultimateAt||0)+1300,Math.min(f.at,Math.max(Date.now()+200,(f.last||0)+1150/s.speed)))
+ return
+}
+if(k!=='tick'||Date.now()<f.at)return
+if(f.x>0&&f.y>0){
+ const special=!!f.pending,from=special?i:f.side,to=from===i?j:i
+ const effects=[]
+ const key=from===i?'y':'x',before=f[key],damage=clash(s,f,p,q,from===i,special,impact(s,special,from===i,effects),effects)
+ f.hits[from===i?0:1]++
+ if(effects.length)note(f.labels[from]+' · '+effects.join(' · '),'savaş',from,true)
+ f[key]=Math.max(0,before-damage)
+f.total[from===i?0:1]+=Math.min(before,damage)
+if(f.boss&&!f.rage&&f.y>0&&f.y<=f.max[1]/2){
+ f.rage=true
+ const finalBoss=s.run?.depth===5
+ if(finalBoss)f.stage=2
+ const boost=finalBoss?5:3
+ f.b+=boost;effects.push('Öfke');note('İkinci evre · Saldırı +'+boost,'savaş',i,true)
+}
+ if(special){f.hit=true;f.pending=false}else f.side=to
+ f.last=Date.now()
+ f.at=f.last+(f[key]===0?2500:special?2150:1400)
+ f.at=f.last+(f.at-f.last)/s.speed
+ s.history.unshift({from,to,special,effects,critical:damage>0&&effects.includes('Kritik'),damage,before,after:f[key],attacker:f.labels[from],target:f.labels[to]})
+ if(to===i||f.duel)s.p[to].hp=f[key]
+ else if(f.clone)f.clone.hp=f[key]
+ note((special?'★ Özel ×'+(p.role===2?3:2)+' · ':'')+f.labels[from]+' → '+f.labels[to]+' · '+damage+' hasar · '+before+' → '+f[key]+' can','savaş',from,special)
+ s.history.length=1
+ return
+}
+let win=f.y<=0,who=win?j:i
+if(win&&f.boss)s.report451={name:f.labels[j],rows:[[s.names[i],f.total[0],0],[f.labels[j],f.total[1],null]],loot:[]}
+const finalWin406=win&&s.run?.depth===5
+if(s.run){
+ if(!win){note('Zindan hazinesi kaybedildi · '+s.run.gold);s.run=null}
+ else if(s.run.depth<5){
+ if(f.boss)s.report451.loot.push('Zindan hazinesine +180 altın')
+ s.run.gold+=f.boss?180:90;s.phase='depth';s.f=null;s.log='Kat temizlendi · Hazine '+s.run.gold;note(s.log);return
+ }else{p.g+=s.run.gold;const bonusItem=drawItem(p,true);if(f.boss){s.report451.rows[0][2]+=s.run.gold;s.report451.loot.push(bonusItem)}note('Zindan tamamlandı · +'+s.run.gold+' · '+bonusItem);s.run=null}
+}
+let result=f.labels[win?i:j]+' kazandı.'
+if(win){
+ const reward=(f.boss?220:100)+55*countOf(p,9)+55*crest(p,11)
+ s.bonus=f.boss?50:20
+ if(f.boss){p.bossWin=true;s.report451.rows[0][2]+=reward;}if(f.type==='canavar')loot(f.boss)
+ if(f.boss&&(f.legend4||finalWin406||f.stage||Math.random()<.4)){const relic=artifact(p);s.report451.loot.push('Kalıntı · '+relic);note('Efsanevi kalıntı · '+relic)}
+ if(p.pet===1)heal(20,'Anka')
+ if(p.perks.includes(8))heal(20,'Kan bağı')
+ if(f.type==='canavar'&&p.pack.length)note('Donanım · '+p.pack.length+'/12')
+ p.w++;p.g+=reward;result+=' +'+reward+' altın'
+ note(s.names[i]+' · '+(f.boss?'Boss zaferi':'Zafer')+' +'+reward+' altın','ekonomi')
+ if(f.type==='kuşatma'){let hit=(p.perks.includes(6)?75:50)+(built(p,6)?15:0)-(built(q,2)?12:0);q.c=Math.max(0,q.c-hit);if(!q.c)p.destroyed=true;result+=' · Kale −'+hit}
+ if(f.type==='mülk'){o.i=i;delete o.guard;note(s.names[i]+' · Mülkü ele geçirdi','ekonomi')}
+}else if(f.duel)q.w++
+if(!win||f.duel){
+ let dead=s.p[who],lost=Math.floor(dead.g/5)
+ if(dead.insured){dead.insured=false;lost=0;note('Sigorta altın kaybını karşıladı')}
+dead.g-=lost;dead.hp=Math.ceil(dead.h/2);if(who===i)dead.pos=s.homes[i]
+ note(s.names[who]+' · Ölüm cezası −'+lost+' altın','ekonomi',who)
+ result+=' · '+s.names[who]+(who===i?' kalesinde ':' aynı karede ')+dead.hp+' canla doğdu.'
+}
+finish(result,'savaş');return
+}}
+
