@@ -1,6 +1,7 @@
 function banner453(c){
  if(s.phase==='end'&&!c)return
  const mine=!c&&s.phase==='roll'&&Date.now()<until453&&announced453===[s.uid,s.r,s.t].join('/')
+ if(!c&&typeof real456==='function'&&real456()&&$('ribbon456')){const r=$('ribbon456');if(r.hidden!==mine)r.hidden=mine;if(!mine)return}
  const combat=c&&['canavar','arena','düello','kuşatma'].includes(c.kind),pic=refs453[5]
  ctx.save();ctx.imageSmoothingEnabled=true
  if(pic?.naturalWidth&&(mine||combat||c?.kind==='şans')){
@@ -49,7 +50,14 @@ function renderCue361(c){
  lines.forEach((l,i)=>write(l,x,y+9*i,size,max))
  }
  if((lucky||land)&&image?.naturalWidth){
- ctx.drawImage(image,-48,-66,96,119)
+ if(land&&!seal455(s,c)){
+ // Mirror blank parchment over the printed wax and exclude the hanging ribbon.
+ ctx.drawImage(image,0,0,image.naturalWidth,image.naturalHeight*.72,-48,-66,96,85.68)
+ ctx.drawImage(image,0,image.naturalHeight*.72,image.naturalWidth*.62,image.naturalHeight*.24,-48,19.68,59.52,28.56)
+ ctx.save();ctx.scale(-1,1)
+ ctx.drawImage(image,0,image.naturalHeight*.72,image.naturalWidth*.41,image.naturalHeight*.24,-48,19.68,39.36,28.56)
+ ctx.restore()
+ }else ctx.drawImage(image,-48,-66,96,119)
  if(lucky){
  rect(-39,-4,78,47,'#eddbb6')
  write(title,0,5,8.4,74)

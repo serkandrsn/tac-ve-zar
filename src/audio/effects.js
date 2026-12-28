@@ -69,7 +69,7 @@ function effect(start,end,duration,shape='triangle',offset=0){
 }
 document.addEventListener('click',unlock,true)
 $('sound').onclick=()=>{
- muted=!muted;$('sound').textContent=muted?'Ses kapalı':'Ses açık'
+ muted=!muted;persist30('tz455mute',muted);$('sound').textContent=muted?'Ses kapalı':'Ses açık'
  music30();if(muted){silence362();ac?.suspend()}else{unlock();effect(350,900,.14)}
 }
 

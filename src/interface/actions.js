@@ -4,12 +4,12 @@ function forecast(key){
  return {cost,ns,spots:ns.map(n=>(p.pos+n)%42)}
 }
 function prediction(x){
- const q=s.p.find((v,n)=>!v.out&&n!==s.t&&v.pos===x&&!truce(s,s.t,n)),t=s.tiles[x]
+ const q=s.p.find((v,n)=>!v.out&&!v.down456&&n!==s.t&&v.pos===x&&!truce(s,s.t,n)),t=s.tiles[x]
  if(t==='arena')return 'Rastgele rakip klonu'
  if(q)return 'Düello · '+s.names[s.p.indexOf(q)]+' · '+q.hp+' can'
  if(truce(s,s.t,s.homes.indexOf(x))||t==='ev'&&s.owners[x]&&truce(s,s.t,s.owners[x].i))return 'Anlaşma · Güvenli geçiş'
  if(t==='kale'&&s.p[s.homes.indexOf(x)]?.out)return 'Yıkık kale · Güvenli geçiş'
- if(t==='kale')return x===s.homes[s.t]?'Kendi kalen · İyileşme':'Kuşatma · 90 can · 14 saldırı'
+ if(t==='kale')return x===s.homes[s.t]?'Kendi kalen · İyileşme':guardInfo455(s.p[s.t],s.p[s.homes.indexOf(x)])
  if(t==='ev'&&s.owners[x]?.i===s.t)return s.owners[x].l<5?'Kendi mülkün · Yükseltme 180':'Kendi hisarın'
  return describeTile(x).split(' · ').slice(1,-1).join(' · ')
 }
@@ -48,7 +48,7 @@ function market(p,a){
  if(button.dataset)button.dataset.market=id
  button.setAttribute?.('aria-expanded',String(open));mark453(button,id)
  }
- function offer(k,l,ok){a(k,l);let b=$('actions').lastChild;b.disabled=!ok;if(shop==='store')product453(b,k,l);else style451(b,k,l)}
+ function offer(k,l,ok){a(k,l);let b=$('actions').lastChild;b.disabled=!ok;if(b.dataset){b.dataset.key=k;b.dataset.label=l}if(shop==='store')product453(b,k,l);else style451(b,k,l)}
  function line(txt){let el=document.createElement('div');el.className='caption';el.textContent=txt;$('actions').append(el)}
 btn(shop==='dice'?'▴ Özel zar':'⚄ Özel zar',()=>{preview='';shop=shop==='dice'?'':'dice';show()})
  $('actions').lastChild.className='special453'
@@ -74,7 +74,7 @@ link('fort','Kale · Sv '+fort(p))
 
 
 
- link('tree','Yetenek ağacı · '+branches[p.role]+' · '+(p.lvl-1-p.tree[0]-p.tree[1])+' puan')
+ link('tree','Yetenek ağacı · '+branches[p.role]+' · '+(points455(p))+' puan')
  let openRune=p.runes.length<Math.min(2,p.lvl-1)
  link('pet','Yoldaş & Rün'+(p.pet<0||openRune?' ✦':''))
  if(shop==='path'||shop==='tree'){
@@ -91,10 +91,10 @@ link('fort','Kale · Sv '+fort(p))
  else line('Ticaret ağı · '+routes(s,s.t)+' bölge')
  if(p.deposit)line(p.deposit+'. turda 255 altın alacaksın')
  else offer('invest','Vadeli hesap · 200 / üç tur sonra 255',p.g>=200&&s.r+3<=limit(s))
- if(!p.insured)offer('insure','Yenilgi sigortası · 60 / tek kullanımlık',p.g>=60)
+ if(!p.insured)offer('insure','Yenilgi sigortası · 60 altın / canlanınca kaybı iade eder',p.g>=60)
  else line('Sigorta aktif')
  if(p.borrow)line('Kalan borç · '+p.borrow.due)
- s.p.forEach((v,b)=>{if(b!==s.t&&!s.p[b].out)offer('lend'+b,s.names[b]+' · 200 borç ver / 4 × 55 al',!v.borrow&&!s.traded&&p.g>=200&&s.r+4<=limit(s))})
+ s.p.forEach((v,b)=>{if(b!==s.t&&!s.p[b].out&&!v.down456)offer('lend'+b,s.names[b]+' · 200 borç ver / 4 × 55 al',!v.borrow&&!s.traded&&p.g>=200&&s.r+4<=limit(s))})
  }
  if(shop==='fort'){
  if(merchant4(s)&&p.merchant4!==s.r){
@@ -102,7 +102,7 @@ link('fort','Kale · Sv '+fort(p))
  offer('herbs','Şifalı ot · +35 can · 55 altın',p.hp<p.h&&p.g>=55)
  offer('merchant','Nadir donanım · '+traderPrice454(s)+' altın',p.pack.length<12&&p.g>=traderPrice454(s))
  }
- line('🏰 Dayanıklılık '+p.c+'/'+maxFort(p)+' · Her seviye +10 dayanıklılık ve +4 muhafız canı')
+ line('🏰 Dayanıklılık '+p.c+'/'+maxFort(p)+' · Her seviye +10 dayanıklılık ve muhafıza +12 can, +2 saldırı, +1 zırh')
  if(fort(p)<10)offer('fort','Seviye '+(fort(p)+1)+' · '+upgrade(p)+' altın',p.g>=upgrade(p))
  fortPlans.forEach(([name,l,c,desc],n)=>{
  let pre={5:4,7:6,8:2}[n],title=name+' · '+desc
@@ -111,14 +111,19 @@ link('fort','Kale · Sv '+fort(p))
  })
  }
 
- if(!shop&&s.raid)offer('raid','Titan · '+s.raid.hp+' can · Katıl',!p.sent)
+ if(!shop&&s.raid)offer('raid','Dünya bossu · Gölge Titanı · '+s.raid.hp+' can · Katıl',!p.sent)
  if(!shop&&p.perks.includes(69))offer('lucky','Şanslı zar',s.r>=(p.lucky||0))
  if(shop==='tree'){
- heading403('✦ Dağıtılabilir puan · '+(p.lvl-1-p.tree[0]-p.tree[1]))
+ heading403('✦ Dağıtılabilir puan · '+(points455(p)))
  line(skills[p.role]+' · '+['Eksik canın üçte biri +18 hasar','Bir saldırıyı engelle, sonraki darbeye +10','+32 hasar ve üç yanma','Rakipten en fazla 90 altın, klondan 0','İki kat hasar','Savunmayı aş ve +20 vur','+18 hasar ve +15 can','Rakibi sersemlet','+28 hasar','+35 can','+20 hasar ve yanma','Üç zehir ve +15 hasar'][p.role]+' · 140 altın')
- let ok=p.lvl>1+p.tree[0]+p.tree[1]
- offer('tree0',branches[p.role]+' '+p.tree[0]+' · Aktif +5, iki puanda bekleme −1 tur · '+['Güç +1','Can +8','Güç +2','Altın +100','Güç +1','Zırh +1'][p.role<6?p.role:0]+'',ok)
+ let ok=points455(p)>0
+ offer('tree0',branches[p.role]+' '+p.tree[0]+' · Aktif +5, iki puanda bekleme −1 tur · '+['Güç +1','Can +8','Güç +1','Altın +100','Güç +1','Zırh +1'][p.role<6?p.role:0]+'',ok)
  offer('tree1','Koruma '+p.tree[1]+' · İlk darbede +5 kalkan',ok)
+ nodes455.forEach(([name,info,branch,cost,pre],n)=>{
+ const need=pre!=null?nodes455[pre][0]:branch?'Koruma':branches[p.role]
+ offer('node'+n,name+' · '+info+' · '+(skill455(p,n)?'✓ Açıldı':cost+' puan · Ön koşul '+need),can455(p,n))
+ $('actions').lastChild.className='node455'
+ })
  line('💎 Kalıntı hasarı +'+(p.relic||0))
  }
  if(group403==='finance'){
@@ -131,7 +136,7 @@ link('fort','Kale · Sv '+fort(p))
  heading403('🤝 Anlaşma ve ittifak')
   line('Bu tur ve sonraki iki tur boyunca düello, kuşatma, mülk savaşı ve kira yok. Klonlar etkilenmez.')
   s.p.forEach((v,id)=>{
-   if(id===s.t||v.out)return
+   if(id===s.t||v.out||v.down456)return
    if(truce(s,s.t,id))line(s.names[id]+' · '+s.pacts[pair(s.t,id)]+'. tur sonuna kadar')
    else {
  offer('pact'+id,s.names[id]+' · Barış teklif et',!s.offered)
@@ -150,7 +155,7 @@ link('fort','Kale · Sv '+fort(p))
  for(let x of owned)btn((sale.x===x?'✓ ':'')+'#'+(x+1)+' · '+districts[s.zones[x]]+' · Sv '+s.owners[x].l,()=>{sale={x,buyer:null};show()})
  if(owned.includes(sale.x)){
  line('Alıcıyı seç')
- s.p.forEach((v,n)=>{if(n!==s.t&&!v.out)btn((sale.buyer===n?'✓ ':'')+s.names[n]+' · '+v.g,()=>{sale.buyer=n;show()})})
+ s.p.forEach((v,n)=>{if(n!==s.t&&!v.out&&!v.down456)btn((sale.buyer===n?'✓ ':'')+s.names[n]+' · '+v.g,()=>{sale.buyer=n;show()})})
  if(sale.buyer!==null&&sale.buyer!==s.t&&s.p[sale.buyer]){
  line('Teklif göndermek için fiyat seç')
  for(let cost of [120,180,240,360,480])offer('sell-'+sale.x+'-'+sale.buyer+'-'+cost,cost+' altın',s.p[sale.buyer].g>=cost)
@@ -213,10 +218,11 @@ function describeTile(n){
  'kristal':'Kristal · Can, saldırı veya altın seç',
  'tapınak':'Tapınak · Canını tamamen doldur',
  'sandık':'Sandık · 160 altın ve ekipman',
- 'canavar':enemies[kind]+' · '+([60,48,82,95,115,105,130,120][kind]+s.r*5)+' can · '+([6,9,5,12,10,13,9,15][kind]+s.r+(s.climate===1?6:0))+' saldırı'
+ 'canavar':tile==='canavar'?enemyInfo455(s,n):''
  }[tile]
  if(tile==='canavar'&&night4(s)&&kind<3)desc=(s.r+n)%3===0?'Ay Yutan · Efsanevi kalıntı':'Gece Avcısı · Zehirli saldırı'
  if(sites[tile])desc=tile+' · '+sites[tile]
+ if(tile==='kale'&&n!==s.homes[s.t]&&s.homes.includes(n)&&!s.p[s.homes.indexOf(n)].out)desc+=' · '+guardInfo455(s.p[s.t],s.p[s.homes.indexOf(n)])
  if(tile==='ev')desc='Bölge '+districts[s.zones[n]]+' · '+(o?s.names[o.i]+' · Sv '+o.l+' · Kira '+rent(s,n):'Boş mülk · '+landCost(s,n)+' altın')
  if(n===hazard4(s)&&!s.homes.includes(n))desc+=' · ⚠ '+hazards4[s.cfg.map]
  if(o?.guard)desc+=' · Muhafız +30 can ve +4 saldırı'
@@ -291,7 +297,7 @@ function loadMatch(one,backup=false){
   const data=JSON.parse(localStorage.getItem(slot(one)+(backup?'-backup':''))??localStorage.getItem('tac-zar-27-'+(one?'solo':'local')+(backup?'-backup':'')))
   if(!data&&!backup)return loadMatch(one,true)
   if(!data||!Array.isArray(data.s?.p)||!data.s.p.every(p=>p&&Array.isArray(p.pack)&&Array.isArray(p.tree)&&Array.isArray(p.perks)&&Number.isFinite(p.hp+p.g+p.h)&&p.h>0)||!data.s.p[data.s.t]||!Array.isArray(data.s.events)||!Array.isArray(data.s.tiles)||![2,3,4].includes(data.s.p.length)||data.s.tiles.length!==42||!data.s.names.every(n=>/^[a-zA-Z0-9çÇğĞıİöÖşŞüÜ _-]{1,12}$/.test(n)))return backup?null:loadMatch(one,true)
-  return data
+  migrate455(data.s);return data
  }catch{return backup?null:loadMatch(one,true)}
 }
 function saveMatch(){

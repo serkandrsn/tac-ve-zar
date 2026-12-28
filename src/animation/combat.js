@@ -36,7 +36,7 @@ function arena(f){
  if(!f.boss&&!f.clone){frame(81,40,126,20);ctx.fillStyle=gold;ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.fillText(f.type.toUpperCase(),144,54)}
 
  if(f.clone){frame(76,39,136,21,'#83fff8');ctx.fillStyle='#9dfff5';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('KLON ARENASI',144,54)}
- if(f.boss){frame(76,39,136,21,'#ff9477');ctx.fillStyle=gold;ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText('BOSS • '+f.labels[f.target],144,54)}
+ if(f.boss){frame(76,39,136,21,'#ff9477');ctx.fillStyle=gold;ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText((f.category||'Boss')+' • '+f.labels[f.target],144,54,130)}
  const e=s.history[0]
  if(e&&seenHit!==f.last){seenHit=f.last;shownAt=performance.now()}
  const u=e?Math.min(1,(performance.now()-shownAt)*s.speed/(e.special?1800:1150)):1

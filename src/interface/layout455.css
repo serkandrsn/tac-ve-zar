@@ -1,0 +1,41 @@
+#options455,#prize455{box-sizing:border-box;background:linear-gradient(135deg,#243745,#181824);border:2px solid #bc9255;box-shadow:0 9px 42px #000a,inset 0 0 0 3px #100f18;border-radius:10px;color:#ffe3a3;padding:18px;width:min(91vw,370px);text-align:center}
+#options455::backdrop{background:#0d111dcc}
+#options455[open]{display:grid;gap:12px}
+#options455 h2{font:700 23px Georgia;margin:0}
+#options455 input{accent-color:#edbd69;width:100%}
+#options455 button,#settings455{font-weight:bold;border:1px solid #b08e55;background:linear-gradient(#344554,#1e2634);color:#ffebbd;border-radius:6px;min-height:40px;cursor:pointer}
+#settings455{font:22px system-ui;min-width:39px;padding:0 6px}
+#prize455{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2000;pointer-events:none;max-height:85svh;overflow:auto}
+#prize455:not([hidden]){animation:appear455 .2s ease-out}
+@keyframes appear455{from{opacity:.2;top:53%}}
+.reward455{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;text-align:left;border-top:1px solid #c1a97677;margin-top:10px;padding-top:10px;gap:8px}
+.reward455 img{width:40px}.reward455 b{color:#ffc450;font-size:29px}.reward455 small,.reward455 strong{display:block;overflow-wrap:anywhere}.reward455 small{color:#c9dde4}
+body #lounge #status28{white-space:normal;min-width:0;display:block;line-height:1.4}
+.roster455{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:6px;margin:6px 0}
+.seat455{display:grid;padding:9px;text-align:left;border:1px solid #886347;border-left:4px solid;border-radius:6px;background:#382932;color:#ffe4c3;overflow-wrap:anywhere}
+.seat455 small{color:#ffca85}.seat455.ready{background:#193e38;border-color:#4ca68e}.seat455.ready small{color:#96ffcc}
+body #panel #bag:not([hidden]){display:block;width:100%;box-sizing:border-box}
+body #panel #bagtitle{font:700 14px/1.4 system-ui;overflow-wrap:anywhere;width:auto;margin:3px 0 8px}
+body #panel #items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr));gap:8px;width:100%;align-items:start}
+body #panel #items .piece452{display:grid;grid-template-columns:36px minmax(0,1fr);padding:9px;gap:4px 8px;line-height:1.35;overflow-wrap:anywhere;min-width:0;text-align:left;height:auto}
+body #panel #items .piece452>:not(img,.stat402,strong),body #panel #items :is(.head402,.wide402){grid-column:1/-1}
+body #panel #items .piece452>img{grid-column:1;grid-row:1/3;margin:0}
+body #panel #items .controls452{display:flex;flex-wrap:wrap;gap:5px}
+body #panel #items .controls452 button{flex:1 1 82px;line-height:1.3;min-height:36px;padding:6px 3px}
+body #panel :is(button,strong,small,.stat402,.task402,.info451,.name451,.caption),#book30 p{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;height:auto;box-sizing:border-box}
+body:not(.lobby) #panel #actions.turn351.squares453 button:not(.special453,.roll451){aspect-ratio:auto;line-height:1.32;height:auto}
+body:not(.lobby) #panel #actions.turn351.squares453 button.node455:not(.active351){grid-column:span 2;background:#27334a;border:1px solid #b5945c;font-size:13px;padding:8px}
+body #panel #actions .land454{background:linear-gradient(120deg,#f6e7c2,#d6bb8b);border:2px solid #9d743d;box-shadow:inset 0 0 9px #78452198;color:#392812;min-width:0;align-self:start}
+body #panel #actions .land454 header{background:linear-gradient(#942b27,#601b19);color:#ffe6aa;flex-wrap:wrap;gap:4px;padding:7px}
+.villa455{width:92px;height:52px;margin:3px auto;background:var(--ref0) 50% 29%/200% auto;border-radius:4px}
+body #panel #actions .estate454{grid-template-columns:1fr;gap:3px;border-top:1px solid #85643366;padding:7px}
+body #panel #actions .estate454 strong{filter:none;background:#232a36;padding:5px 7px;border-radius:4px;color:#fff2c9}
+body #panel #actions .estate454 small{color:#382414;text-align:left;font-weight:650}
+body #panel #actions .landTools454 button b{font:700 13px system-ui}
+body #panel #actions .landTools454 button{margin:0}
+body #panel #actions .landTools454{gap:4px}
+body #panel{container-type:inline-size}
+@container (min-width:480px){body #panel #actions.turn351.squares453 .land454{grid-column:span 3}}
+@container (max-width:470px){body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button.node455:not(.active351){grid-column:1/-1}}
+@media(max-width:720px){body header{flex-wrap:wrap;height:auto;gap:4px}body #panel #items{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#prize455:not([hidden]){animation:none}}

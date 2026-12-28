@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const h=require('fs').readFileSync('TacVeZar-v454.html','utf8')
+const h=require('fs').readFileSync('TacVeZar-v456.html','utf8')
 const {game,act,computer}=Function(h.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer}')()
 for(let n=0;n<900;n++){
  let s=game()

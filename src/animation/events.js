@@ -15,7 +15,7 @@ function result451(c,age){
 
  frame(18,top,252,height,'#f1c473')
  rect(21,top+3,246,height-6,'#10232c')
- text361('♛  '+name+' yenildi',top+21,'#ffe3a2',230,15)
+ text361(source455(c.report)+' · '+name+' yenildi',top+21,'#ffe3a2',230,13)
  const cell=(v,x,y,color,w,size=11)=>{ctx.font='bold '+size+'px system-ui';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(String(v),x,y,w)}
  const max=Math.max(1,...rows.map(r=>r[1]))
  for(let [v,x] of [['Katılımcı',78],['⚔ Hasar',160],['◆ Altın',226]])cell(v,x,top+40,'#aac5cf',80,10)
@@ -39,7 +39,8 @@ function cue361(){
  return mode&&c&&c.until>Date.now()+(mode==='net'?clockDelta:0)?c:null
 }
 function cueTitle361(c){
- if(c.report)return c.report.name+' · Hasar ve ödüller'
+ if(c.kind==='canavar'&&s.f?.category)return s.f.category
+ if(c.report)return source455(c.report)+' · '+c.report.name+' · Hasar ve ödüller'
  const title={'ev':'Mülk','şans':'Şans kartı','sandık':'Hazine sandığı','kale':'Kale','arena':'Klon arenası','kuşatma':'Kuşatma','canavar':'Canavar karşılaşması','düello':'Düello','kristal':'Kristal','tapınak':'Tapınak'}
  return title[c.kind]||c.kind.charAt(0).toLocaleUpperCase('tr')+c.kind.slice(1)
 }

@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v456.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -24,6 +24,6 @@ localStorage.setItem(slot(solo),'bad')
 if(loadMatch(solo).s.r!==1)throw Error('backup')
 s.phase='end';s.winner=0;remember30();recorded30='';remember30()
 let list=read30('tz30history',[])
-if(list.length!==1||!list[0].awards.includes('Taç sahibi'))throw Error('duplicate')
+if(list.length!==2||list[1].name!=='Ece'||list[1].awards.includes('Taç sahibi')||list[0].events.some(e=>e.includes('Ece'))||!list[0].awards.includes('Taç sahibi'))throw Error('duplicate')
 console.log('Tutorial, profile, awards, history and backup OK')
 `)()

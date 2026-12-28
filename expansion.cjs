@@ -1,4 +1,4 @@
-const assert=require('assert/strict'),html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
+const assert=require('assert/strict'),html=require('fs').readFileSync('TacVeZar-v456.html','utf8')
 const {game,act,computer,drawItem,rent,talents,sites}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer,drawItem,rent,talents,sites}')()
 assert.equal(talents.length,156)
 let s=game(),[a,b]=s.p,doit=k=>act(s,s.t,k)

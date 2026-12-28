@@ -36,9 +36,9 @@ const faces=['🐺','🦊','🐉','🦅','🦁','🐻']
 function updateLobby(now){
  let x=lounge
  if(!x||mode!=='net')return
- let members=x.icons.map((v,n)=>faces[v]+' '+s.names[n]+(n===me?' (sen)':'')+(x.away[n]?s.ready?' · Bot':' · Çevrimdışı':!s.ready?x.flags[n]?' ✓':' …':''))
+
  let time=s.ready&&s.phase!=='end'&&x.until&&!s.f&&!s.move&&!cue361()?Math.max(0,Math.ceil((x.until-now)/1000))+' sn':x.seconds?x.seconds+' sn':'Sınırsız'
- $('status28').textContent=members.join('   ')+'\n'+modes[s.cfg.rule]+' · '+time+(s.cfg.bots?' · '+s.cfg.bots+' bot':'')
+ lobby455(x,time)
  let box=$('messages'),txt=x.chat.map(c=>faces[x.icons[c.me]]+' '+s.names[c.me]+' · '+c.text).join('\n')
  if(box.textContent!==txt){box.textContent=txt;box.scrollTop=box.scrollHeight}
  $('chatTitle').textContent='Sohbet ('+x.chat.length+')'
@@ -48,8 +48,12 @@ let profile30=read30('tz30name',''),song30,enabled30=read30('tz30music',true),re
 function persist30(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function remember30(){
  if(!mode||s.phase!=='end'||!s.uid||s.uid===recorded30)return
- let id=mode==='net'?me:0,player=s.p[id],history=read30('tz30history',[])
- if(!player||history.some(x=>x.key===s.uid))return
+ const history=read30('tz30history',[])
+ if(!Array.isArray(history))return
+ const seats=mode==='net'?[me]:Array.from({length:s.humans},(_,n)=>n)
+ for(let id of seats.reverse()){
+ const player=s.p[id],key=id===0?s.uid:s.uid+'-'+id
+ if(!player||history.some(x=>x.key===key))continue
  let awards=['İlk sefer']
  if(s.winner===id)awards.push('Taç sahibi')
  if(player.quest4)awards.push('Sınır beyi')
@@ -59,20 +63,21 @@ function remember30(){
  if(player.g>=1000)awards.push('Hazine ustası')
  if(player.destroyed)awards.push('Kuşatmacı')
  if(player.lvl>=8)awards.push('Usta kahraman')
- history.unshift({key:s.uid,date:new Date().toLocaleDateString('tr-TR'),name:s.names[id],relics:[...(player.artifacts||[])],xp:40+player.w*10+(s.winner===id?60:0),role:roles[player.role],map:maps[s.cfg.map],rule:modes[s.cfg.rule],score:score(s,id),round:s.r,wins:player.w,result:s.winner===id?'Zafer':s.winner<0?'Berabere':'Yenilgi',awards})
- if(persist30('tz30history',history))recorded30=s.uid
+ history.unshift({key,seat:id,events:personal455(id),date:new Date().toLocaleDateString('tr-TR'),name:s.names[id],relics:[...(player.artifacts||[])],xp:40+player.w*10+(s.winner===id?60:0),role:roles[player.role],map:maps[s.cfg.map],rule:modes[s.cfg.rule],score:score(s,id),round:s.r,wins:player.w,result:s.winner===id?'Zafer':s.winner<0?'Berabere':'Yenilgi',awards})
+ }
+ if(persist30('tz30history',history))recorded30=s.uid;else $('savehint').textContent='Maç geçmişi kaydedilemedi. Tarayıcı depolamasını kontrol et.'
 }
 function panel30(title){
  let d=$('book30');d.replaceChildren()
  const add=(tag,text,fn)=>{let el=document.createElement(tag);el.textContent=text;if(fn)el.onclick=fn;d.append(el);return el}
  add('button','Kapat',()=>d.close()).style.float='right'
- add('small','TAÇ VE ZAR   /   4.5.2');add('h2',title)
+ add('small','TAÇ VE ZAR   /   4.5.5');add('h2',title)
  if(!d.open)d.showModal()
  return add
 }
 function profilePage30(){
  let add=panel30('Oyuncu defteri')
- add('p','Bu tarayıcıda tutulan profiller. Aynı cihazdaki maçlarda ilk oyuncunun, ağda kendi koltuğunun sonucu kaydedilir.')
+ add('p','Bu tarayıcıda tutulan profiller. Aynı cihazdaki maçlarda her oyuncunun, ağda kendi koltuğunun sonucu kaydedilir.')
  let field=add('input','');field.maxLength=12;field.placeholder='Oyuncu adı';field.value=profile30
  add('button','Profili kullan',()=>{
  profile30=field.value.replace(/[^a-zA-Z0-9çÇğĞıİöÖşŞüÜ _-]/g,'').trim()
@@ -94,7 +99,13 @@ function profilePage30(){
  add('h3','Başarımlar')
  add('p',[...new Set(list.flatMap(x=>x.awards))].join('  ◆  ')||'İlk maçını tamamlayarak bir başarım kazan.')
  add('h3','Maç geçmişi')
- for(let v of list)add('p',v.date+' · '+v.name+' · '+v.result+' · '+v.score+' puan\n'+v.role+' / '+v.map+' / '+v.rule+' / '+v.round+' tur')
+ for(let v of list){add('p',v.date+' · '+v.name+' · '+v.result+' · '+v.score+' puan\n'+v.role+' / '+v.map+' / '+v.rule+' / '+v.round+' tur')
+ if(v.events?.length){
+ const details=add('details','')
+ part402(details,'summary','Olayları göster · '+v.events.length)
+ for(let e of v.events)part402(details,'p',e)
+ }
+ }
 }
 function lesson30(stage=0){
  const add=panel30('Eğitim  '+(stage+1)+' / 4')
@@ -115,7 +126,7 @@ function lesson30(stage=0){
 function music30(){
  if(typeof Audio==='undefined')return
  if(muted||!enabled30||paused||document.hidden){song30?.pause();return}
- if(!song30){song30=new Audio('data:audio/wav;base64,{{binary:audio/theme.wav}}');song30.loop=true;song30.volume=.26}
+ if(!song30){song30=new Audio('data:audio/wav;base64,{{binary:audio/theme.wav}}');song30.loop=true;song30.volume=volume455/100}
  if(song30.paused)song30.play().catch(()=>{if(enabled30&&!muted&&!paused&&!document.hidden)$('music30').textContent='Müzik için dokun'})
  if(enabled30&&!muted)$('music30').textContent='Müzik açık'
 

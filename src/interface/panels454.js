@@ -30,6 +30,7 @@ function refreshPanels454(){
  $('quest402').textContent='⚑ Görevler'+(count?' · '+count:'')
  $('quest402').classList?.toggle('ready454',!!count)
  }
+ if(typeof decorate456==='function')decorate456()
 }
 for(const [id,page] of Object.entries(pages454)){
  $(id).onclick=()=>{
@@ -52,7 +53,7 @@ function region454(pair,d){
  const own=pair.filter(x=>s.owners[x]?.i===s.t).length,p=s.p[s.t]
  const card=part402($('actions'),'section','','land454'+(own?' own454':''))
  const header=part402(card,'header','','')
- part402(header,'b',districts[d]+' · Bölge')
+ part402(header,'b',districts[d]+' · Bölge');part402(card,'div','','villa455')
  part402(header,'span',full(s,s.t,d)?'✓ Tam bölge':own+' / '+pair.length+' sende')
  for(const x of pair){
  const v=s.owners[x],mine=v?.i===s.t
@@ -83,6 +84,7 @@ function goals(){
  $('world').hidden=hidden||!s.weather.length||s.r%5!==0
  if(hidden)return
  $('world').textContent='✦ '+(world[s.weather.at(-1)]||'')
+ if(open454!=='goals')return
  const box=$('goalRows');box.replaceChildren()
  const i=goalOwner454??owner453(),p=s.p[i]
  if(!p)return

@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v456.html','utf8')
 new Function(html.split('<script>')[1].split('</script>')[0])
 const {game,act,landCost}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,landCost}')()
 for(let n=0;n<100;n++){

@@ -3,7 +3,7 @@ function show(){
 }
 function render454(){
  $('home452').hidden=!mode
- refresh453();clear36()
+ refresh453();prizes455();clear36()
  focusBoard362()
  cueShown361=!!cue361()
  remember30()
@@ -27,7 +27,7 @@ if(cueShown361){
  if(c){
  $('actions').replaceChildren()
  $('msg').textContent=s.names[c.i]+' · '+cueTitle361(c)
- journal();inventory();if(open454==='goals')goals();if(open454==='scores')scorePanel()
+ journal();if(open454==='bag')inventory();if(open454==='goals')goals();if(open454==='scores')scorePanel()
  const key=s.uid+'-'+c.start
  if(key!==heard361){
  heard361=key
@@ -42,19 +42,22 @@ if(cueShown361){
 }
 goals()
 aiTime=Date.now()+700
-scorePanel()
+if(open454==='scores')scorePanel()
 unmark()
 if(s.phase!=='roll'){shop='';preview='';sale={x:null,buyer:null}}
 sounds()
 const picking=!!mode&&!(mode==='local'&&s.t>=s.humans)&&s.phase==='class'&&(mode==='local'||s.ready&&me===s.t)
 document.body.className=!mode?'lobby':s.phase==='class'?'lobby picking':''
 $('banner').hidden=!!mode;studio4(picking)
-inventory();turn453()
-paint();$('stats').innerHTML=s.p.map((p,i)=>'<article class="'+(i===s.t?'active':'')+'"><b>'+s.names[i]+(p.out?' · ELENDİ':' · '+score(s,i)+' puan')+'</b><br><small>'+((roles[p.role]||'Sınıf seçimi')+(form(p)?' · '+form(p):''))+' · Sv '+p.lvl+' · '+(p.lvl===8?'MAX':p.xp+' DP')+'</small><br><span class=coins453>'+p.g+' ALTIN</span>　🏰 '+p.c+' (Sv '+fort(p)+')'+'<br>♥ '+p.hp+'/'+p.h+'　⚔ '+p.a+' 🛡 '+p.def+' ⌂ '+level(s,i)+'<div class="life"><div style="width:'+100*p.hp/p.h+'%;background:'+(p.hp/p.h<.3?'#ff7564':'#62dca0')+'"></div></div></article>').join('')
+if(open454==='bag')inventory()
+turn453()
+paint();if(!real456()) {
+$('stats').innerHTML=s.p.map((p,i)=>'<article class="'+(i===s.t?'active':'')+'"><b>'+s.names[i]+(p.out?' · ELENDİ':' · '+score(s,i)+' puan')+'</b><br><small>'+((roles[p.role]||'Sınıf seçimi')+(form(p)?' · '+form(p):''))+' · Sv '+p.lvl+' · '+(p.lvl===8?'MAX':p.xp+' DP')+'</small><br><span class=coins453>'+p.g+' ALTIN</span>　🏰 '+p.c+' (Sv '+fort(p)+')'+'<br>♥ '+p.hp+'/'+p.h+'　⚔ '+p.a+' 🛡 '+p.def+' ⌂ '+level(s,i)+'<div class="life"><div style="width:'+100*p.hp/p.h+'%;background:'+(p.hp/p.h<.3?'#ff7564':'#62dca0')+'"></div></div></article>').join('')
 if(typeof Image!=='undefined')Array.from($('stats').children).forEach((box,i)=>{box.style.borderLeft='5px solid '+colors[i];let pic=portrait(Math.max(0,s.p[i].role),i);pic.className='profile';box.prepend(pic)})
 if(mobile362.matches&&s.p.length>2){
  const bar=$('stats'),active=bar.children?.[s.t]
  if(active&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=Math.max(0,active.offsetLeft-bar.offsetLeft-5)
+}
 }
 $('actions').replaceChildren();$('actions').className=s.phase==='perk'?'shine':''
 journal()
@@ -176,7 +179,7 @@ if(s.phase==='roll'){
  $('actions').lastChild.className='roll451';$('actions').lastChild.disabled=!!preview
 market(p,a)}
 if(s.phase==='ev'){
- if(!o)a('auction','Açık artırma başlat')
+ if(!o&&s.p.filter(v=>!v.out&&!v.down456).length>1)a('auction','Açık artırma başlat')
 let d=s.zones[p.pos],other=s.regions[d].find(x=>x!==p.pos)
 m.textContent+=' · Bölge '+districts[d]+' · Diğer mülk #'+(other+1)+' · '+(s.owners[other]?s.names[s.owners[other].i]:'Boş')
 if(o&&o.i!==s.t){a('pay','Kira öde · '+rent(s,p.pos));a('battle','Ele geçir')}
@@ -184,7 +187,7 @@ else{if(p.g>=landCost(s,p.pos)&&(!o||!o.loan&&o.l<5))a('buy',o?'Yükselt · 180'
 if(s.phase==='kristal'){a('hp','Can +25');a('atk','Saldırı +5');a('cash','Altın +220')}
 if(s.f){
  let f=s.f
- m.textContent=(f.clone?'Klon savaşı · Gerçek rakip etkilenmez':f.boss?'BOSS · '+enemies[f.species]:f.type.toUpperCase())+' • '+(f.x&&f.y?'Sırayla saldırı.':'Savaş sona erdi.')
+ m.textContent=(f.clone?'Klon savaşı · Gerçek rakip etkilenmez':f.boss?(f.category||'Boss')+' · '+f.labels[f.target]:f.type.toUpperCase())+' • '+(f.x&&f.y?'Sırayla saldırı.':'Savaş sona erdi.')
  if(!f.x||!f.y)return
  if(f.pending||f.hit){btn(f.pending?'Özel vuruş sırada':'Özel vuruş kullanıldı',()=>{});$('actions').firstChild.disabled=true}
  else {
@@ -215,7 +218,7 @@ function join(id){let saved;try{saved=sessionStorage.getItem('tz1-'+id)}catch{}r
 function send(k){if(paused||cue361())return;if(mode==='local'){playAction(s,s.t,k);show()}else request({code,token,k,rev})}
 show()
 let lastPoll=0;let invite=new URLSearchParams(location.search).get('oda');if(location.protocol.startsWith('http')){
- const say=chat=>{if(chat.trim())request({code,token,chat})}
+ const say=chat=>{if(chat.trim()&&(!watching456(s,me)||s.phase==='end'))request({code,token,chat})}
  $('form28').onsubmit=e=>{e.preventDefault();say($('text28').value);$('text28').value=''}
  for(let emoji of ['👍','🎲','⚔️','😂','🤝','🏆']){let b=document.createElement('button');b.textContent=emoji;b.onclick=()=>say(emoji);$('emoji28').append(b)}
  if(invite){

@@ -1,6 +1,6 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
-const html=fs.readFileSync(__dirname+'/TacVeZar-v454.html','utf8')
-const {game,playAction,computer}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,playAction,computer}')()
+const html=fs.readFileSync(__dirname+'/TacVeZar-v456.html','utf8')
+const {game,playAction,computer,watching456}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,playAction,computer,watching456}')()
 const rooms=new Map()
 const away=(r,i)=>Date.now()-r.seen[i]>30000
 function reset(r){r.until=r.seconds?Date.now()+r.seconds*1000:0}
@@ -55,13 +55,13 @@ http.createServer(async(req,res)=>{
  r.flags[me]=ready;s.ready=r.keys.length===s.humans&&r.flags.every((v,n)=>v&&!away(r,n));r.rev++
  if(s.ready)reset(r)
  }
- if(typeof chat==='string'&&chat.trim()){r.chat.push({me,text:chat.trim().slice(0,160)});r.chat=r.chat.slice(-50)}
+ if((!watching456(s,me)||s.phase==='end')&&typeof chat==='string'&&chat.trim()){r.chat.push({me,text:chat.trim().slice(0,160)});r.chat=r.chat.slice(-50)}
  if(s.ready&&typeof k==='string'&&k!=='tick'&&k.length<=80){
  if(k==='again'&&s.phase==='end'&&rev<=r.rev&&rev>=r.rev-s.humans+1)step(r,k,me)
- else if(rev===r.rev&&(me===s.t||/^(forge|cashout|raise|vendor)-[0-9]{1,2}$/.test(k)||k==='cancel'&&s.offer?.seller===me))step(r,k,me)
+ else if(!watching456(s,me)&&rev===r.rev&&(me===s.t||/^(forge|cashout|raise|vendor)-[0-9]{1,2}$/.test(k)||k==='cancel'&&s.offer?.seller===me))step(r,k,me)
  }
  let lobby={flags:r.flags,icons:r.icons,away:r.seen.map((_,n)=>away(r,n)),chat:r.chat,seconds:r.seconds,until:r.until}
  res.setHeader('Content-Type','application/json')
  res.end(JSON.stringify({now:Date.now(),code,me,token:join?token:undefined,rev:r.rev,s:rev===r.rev&&!join?undefined:s,lobby}))
  }catch{fail('Bağlantı hatası')}
-}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v4.5.4 hazır'))
+}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v4.5.6 hazır'))

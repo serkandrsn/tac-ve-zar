@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v454.html','utf8'),assert=require('assert/strict')
+const html=require('fs').readFileSync('TacVeZar-v456.html','utf8'),assert=require('assert/strict')
 const {game,act,clash}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,clash}')()
 function encounter(id,final=false){
  const s=game(),p=s.p[0]

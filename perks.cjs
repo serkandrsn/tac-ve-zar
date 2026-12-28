@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs')
-let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v454.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
+let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v456.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
 for(let [one,two] of [[0,1],[1,2],[2,0]]){
 let s=game(),p=s.p[0],q=s.p[1];s.phase='roll'
 let play=k=>act(s,0,k)
@@ -12,6 +12,8 @@ let f=s.f
 if(one===0)assert.equal(impact(s,false,false),2)
 if(one===1){f.hits[0]=1;assert.equal(impact(s,false,true),26)}
 if(one===2){f.hits[0]=2;assert.equal(impact(s,false,true),36);f.at=0;const random=Math.random;try{Math.random=()=>.8;play('tick')}finally{Math.random=random}assert.equal(f.y,55);assert.equal(q.hp,91)}
+equip(p,2);assert.equal(p.a,12)
+p.bag=[2,5,6,7]
 for(let i=0;i<4;i++){equip(p,2);equip(p,5);equip(p,6);equip(p,7)}
 assert.equal(p.a,20);assert.equal(p.def,4)
 }

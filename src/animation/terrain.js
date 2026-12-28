@@ -2,12 +2,12 @@ let lastWind420=-1
 function light420(t){
  const m=s.cfg.map,night=night4(s),still=still420()
  const phase=(s.r-1+(still?0:(1+Math.sin(t*.044))*.22))/Math.max(1,limit(s))
- const dark=night?.42:Math.min(.33,Math.max(0,(phase-.36)*.95))
+ const dark=night?.42:Math.min(.16,Math.max(0,(phase-.52)*.7))
  ctx.save()
  ctx.globalAlpha=dark
  rect(-18,-72,324,378,'#101447')
  ctx.globalAlpha=1
- if(!night&&phase>.32)rect(-18,-72,324,378,'#ff89421b')
+ if(!night&&phase>.52)rect(-18,-72,324,378,'#ff894209')
  for(let [x,y] of [[90,-7],[198,-7],[273,65],[17,227],[279,240],[235,277]]){
  const pulse=still?0:Math.sin(x+t*5)
  for(let k=6;k>0;k--)disk420(x,y,k*(1.8+dark*2)+pulse*.6,k*2,'#ffb93215')

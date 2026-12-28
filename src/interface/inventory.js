@@ -18,7 +18,7 @@ function journal(){
  if(msg.includes(' kazandı.'))tag.textContent='⚔ Tur '+e.r
  if(msg.includes(' kazandı.'))msg=msg.split(' · Hasar')[0].replace(/ · [^·]*canla doğdu\.$/,'')
  if(msg.includes(' → Dünya bossu'))msg=msg.split(' · ').slice(0,2).join(' · ')
- line.style.borderColor=e.special?gold:colors[e.id]
+ line.style.borderColor=e.special?gold:colors[e.id];line.style.setProperty?.('--event-color',line.style.borderColor)
  if(e.special)line.className='special'
  line.append(tag,msg);box.append(line)
  }
@@ -40,18 +40,18 @@ function inventory(){
  box.hidden=!mode||!p||s.phase==='class'
  if(box.hidden)return
  
- const mine=index===s.t&&s.phase==='roll'&&!p.out&&!cue361()&&!paused
- const manage=!p.out&&!['end','trade','auction'].includes(s.phase)&&!cue361()
+ const mine=!p.down456&&index===s.t&&s.phase==='roll'&&!p.out&&!cue361()&&!paused
+ const manage=!watching456(s,index)&&!p.out&&!['end','trade','auction'].includes(s.phase)&&!cue361()
  $('bagtitle').textContent=s.names[index]+' · 🎒 Envanter · Ekipman ('+p.bag.length+'/8) · Donanım '+p.pack.length+'/12'
  const list=$('items');list.replaceChildren()
  if(mode==='local'&&!solo&&s.humans>1){
  const group=part402(list,'div','','wide402 owners452')
  for(let n=0;n<s.humans;n++){
  let b=part402(group,'button',s.names[n]+(n===s.t?' • Sıra onda':''));b.disabled=n===index
- b.onclick=()=>{viewer452=n;inventory();refresh453()}
+ b.onclick=()=>{viewer452=n;inventory();refresh453();ack453('gear')}
  }}
  const info=t=>part402(list,'div',t,'wide402')
- info(cue361()?'Olay tamamlanınca işlemler açılacak.':p.out?'Elendi · İzleyici':mine?'Kuşanmak için eşyayı seç.':'Sıra sende değilken çantadaki eşyaları satabilir veya geliştirebilirsin. Kuşanmak için kendi zar sıranı bekle.')
+ info(cue361()?'Olay tamamlanınca işlemler açılacak.':p.down456?'Canlanana kadar yalnızca izleyebilirsin.':p.out?'Elendi · İzleyici':mine?'Kuşanmak için eşyayı seç.':'Sıra sende değilken çantadaki eşyaları satabilir veya geliştirebilirsin. Kuşanmak için kendi zar sıranı bekle.')
  info('🪙 '+p.g+' altın  ·  '+traits[p.role]+' • '+(p.lvl===8?'En yüksek seviye':p.xp+'/100 deneyim'))
  info('🐾 '+(p.pet<0?'Yoldaş seçilmedi':pets[p.pet]+' · '+benefits[p.pet])+' | '+(p.runes.map(n=>runes[n]).join(' + ')||'Rün yok')+' '+(combos[combo(p)]||''))
  function action(parent,key,label,enabled){
@@ -74,8 +74,10 @@ function inventory(){
  function tile(slot,rank,name,text,set=0){
  count++
  const row=part402(list,'section','','tile402 piece452')
- row.style.borderLeft='4px solid '+metals450[rank]
- row.append(jewel450(slot,rank,set))
+ if(row.dataset){row.dataset.slot=slot;row.dataset.rank=rank;row.style.setProperty?.('--accent456',metals450[rank])}
+ if(!row.dataset)row.style.borderLeft='4px solid '+metals450[rank]
+ const image=jewel450(slot,rank,set)
+ row.append(rank===4&&typeof inspectMyth456==='function'&&real456()?inspectMyth456(image,name):image)
  part402(row,'strong',name).style.color=metals450[rank]
  part402(row,'span',text,'stat402')
  return row
@@ -83,10 +85,15 @@ function inventory(){
  for(const n of p.bag.filter(n=>p.worn.includes(n)===equipped).sort((a,b)=>slotOf(a)-slotOf(b)||base452(p,b)-base452(p,a))){
  const armor=slotOf(n),value=base452(p,n),stat=armor?'savunma':'hasar'
  const row=tile(armor,tier(n)-1,gear[n],'+'+value+' '+stat,n)
- part402(row,'small','Temel '+slots[armor])
- if(equipped)action(row,'unwear'+armor,'Çıkar',mine)
+ part402(row,'small',slots[armor]+' · Geliştirme '+(p.improve?.[n]||0)+'/5')
+ if(equipped){
+ const level=p.improve?.[n]||0
+ const bar=part402(row,'div','','controls452')
+ action(bar,'unwear'+armor,'Çıkar',mine)
+ action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · 100',mine&&p.g>=100&&level<5)
+ }
  if(!equipped){
- delta450(row,value-base452(p,p.worn[armor]),stat)
+ const alt=active(p).find(v=>v.slot===armor);delta450(row,value-(alt?armor?Math.ceil(strength(alt)/2):strength(alt):base452(p,p.worn[armor])),stat)
  const bar=part402(row,'div','','controls452')
  action(bar,'wear'+n,'Kuşan',mine)
  const level=p.improve?.[n]||0
@@ -98,7 +105,7 @@ function inventory(){
  const row=tile(v.slot,v.rank,sets[v.set]+' '+slots[v.slot],stat452(v),v.set)
  if(v.gem!=null)part402(row,'span','◆ '+jewels[v.gem],'coin402')
  if(v.curse)part402(row,'span','☠ −3 can/tur','curse402')
- part402(row,'small',ranks[v.rank]+' · Set donanımı')
+ part402(row,'small',ranks[v.rank]+' · Geliştirme '+v.plus+'/5')
  packCompare450(row,v,p)
  const bar=part402(row,'div','','controls452')
  action(bar,'put-'+id,v.on?'Çıkar':'Kuşan',mine)
@@ -110,7 +117,7 @@ function inventory(){
  if(v.gem==null)jewels.forEach((text,n)=>action(tools,'gem-'+id+'-'+n,text+' · 120',p.g>=120))
  let y=p.pack.findIndex(b=>canFuse(v,b))
  if(y>=0)action(tools,'fuse-'+id+'-'+y,'Birleştir · '+label(p.pack[y])+' tüket · 80',p.g>=80)
- if(!v.on)s.p.forEach((r,b)=>{if(b!==index&&!r.out){
+ if(!v.on)s.p.forEach((r,b)=>{if(b!==index&&!r.out&&!r.down456){
  action(tools,'give-'+id+'-'+b,s.names[b]+' · 150 teklif et',!s.traded)
  r.pack.forEach((z,j)=>{if(!z.on)action(tools,'swap-g-'+id+'-'+b+'-'+j,'Takas · '+s.names[b]+' · '+label(z),!s.traded)})}})
  if(tools.childElementCount===1)tools.remove?.()
@@ -124,5 +131,6 @@ function inventory(){
  if(p.perks.length)part402(list,'h3','✦ Yetenekler','head402 wide402')
  for(let n of p.perks)part402(list,'div','✦ '+talents[n],'stat402')
 }
+
 
 

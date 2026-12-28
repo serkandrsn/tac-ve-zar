@@ -1,4 +1,4 @@
-const h=require('fs').readFileSync('TacVeZar-v454.html','utf8'),assert=require('assert/strict')
+const h=require('fs').readFileSync('TacVeZar-v456.html','utf8'),assert=require('assert/strict')
 const {game,act}=Function(h.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act}')()
 let count=0
 for(let i of [0,1])for(let pos of [11,32])for(let same of [false,true])for(let role=0;role<6;role++)for(let win of [false,true])for(let special of [false,true]){
@@ -14,7 +14,8 @@ for(let i of [0,1])for(let pos of [11,32])for(let same of [false,true])for(let r
  tick();assert.equal(s.f.y,Math.max(0,67-Math.round((p.a*(special?2:1)-5)*(role===1?.85:1))))
  while(s.f){assert.deepEqual(q,before);tick()}
  Math.random=rng;before.g+=role===3?42:35
- assert.deepEqual(q,before);assert.equal(p.pos,win?pos:i*21);assert.equal(p.w,win?1:0)
+ assert.deepEqual(q,before);assert.equal(p.pos,pos);assert.equal(p.w,win?1:0)
  count++
 }
 console.log(count,'clone scenarios OK')
+

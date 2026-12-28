@@ -1,4 +1,5 @@
 function jewel450(slot,rank,set=0){
+ if(typeof sprite456==="function"&&real456())return equipment456(slot,rank)
  const shell=document.createElement('img')
  shell.className='gearPic'
  shell.alt=slots[slot]
@@ -21,6 +22,8 @@ function packCompare450(row,v,p){
  let old=p.pack.find(a=>a.on&&a.slot===v.slot)
  if(v.on)return
  const stat=['hasar','savunma','kritik','altın/tur']
+ if(v.slot<2&&p.worn[v.slot]>=0){delta450(row,(v.slot?Math.ceil(strength(v)/2):strength(v))-base452(p,p.worn[v.slot]),stat[v.stat]);return}
+ if(v.stat===1){delta450(row,Math.ceil(strength(v)/2)-Math.ceil((old?strength(old):0)/2),'savunma');return}
  if(!old||old.stat===v.stat)delta450(row,(strength(v)-(old?strength(old):0))*(v.stat===3?10:1),stat[v.stat])
  else {
  part402(row,'span','▲ '+stat452(v),'plus451')
