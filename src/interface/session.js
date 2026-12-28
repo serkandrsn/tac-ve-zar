@@ -13,47 +13,23 @@ function pauseGame(){
 }
 $('pause').onclick=pauseGame
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&mode==='local'&&s.phase!=='end')pauseGame()})
+let epoch452=0
 function backHome(){
- if(!saveMatch()&&!confirm('Kayıt yapılamadı. Yine de ana menüye dönmek istiyor musun?'))return
- paused=0;music30();mode='';solo=false;seen=-1;s=game();$('savehint').textContent='';$('room').textContent='İKİ KİŞİLİK';show()
+ if(mode==='local'&&s.phase!=='end'&&!saveMatch()&&!confirm('Kayıt yapılamadı. Yine de ana menüye dönmek istiyor musun?'))return
+ if(mode==='net'){
+ try{history.replaceState({},'',location.pathname)}catch{}
+ }
+ epoch452++;locked=false;rev=-1;me=-1;token='';code='';lounge=null
+ paused=0;mode='';solo=false;seen=-1;clockDelta=0;shop='';preview='';setup=false;chooser=false;confirmStart=null;focus362=''
+ silence362();music30();s=game()
+ $('actions').className='';$('bag').open=false;$('goals').open=false;$('online').open=false
+ $('savehint').textContent='';$('room').textContent='İKİ KİŞİLİK';$('err').textContent=''
+ show();if(typeof window!=='undefined')window.scrollTo?.(0,0)
 }
+$('home452').onclick=()=>{if(mode!=='net'||confirm('Odadan ayrılmak istiyor musun? Sıranı bilgisayar devralabilir.'))backHome()}
 
 function part402(parent,tag,text,cl=''){
  const e=document.createElement(tag);e.className=cl;e.textContent=text;parent.append(e);return e
-}
-for(let [a,b] of [['quest402','goals'],['gear402','bag']])$(a).onclick=()=>{
- const panel=$(b);panel.open=true;panel.querySelector?.('summary')?.focus?.({preventScroll:true});panel.scrollIntoView?.({block:'start'})
-}
-function goals(){
- const hidden=!mode||s.phase==='class'
- $('jump402').hidden=hidden;$('goals').hidden=hidden
- $('world').hidden=hidden||!s.weather.length||s.r%5!==0
- if(hidden)return
- $('world').textContent='✦ '+(world[s.weather.at(-1)]||'')
- const box=$('goalRows');box.replaceChildren()
-
- $('goalTitle').textContent='⚑ Görevler ve başarımlar'
- const focus=solo?0:mode==='net'?me:s.t
- const players=s.p.map((p,i)=>i).sort((a,b)=>Number(b===focus)-Number(a===focus))
- for(const i of players){
- const p=s.p[i],steps=progress(s,i),done=s.missions[i],stars=s.badges[i]
- const group=part402(box,'section','','player402')
- part402(group,'h3',s.names[i]+'  ·  '+(done.length+Number(!!p.quest4))+'/4 görev','head402')
- function task(icon,title,num,total,reward,ok,detail){
- let row=part402(group,'article','','task402'+(ok?' done402':''))
- part402(row,'strong',icon+'  '+title)
- part402(row,'span',ok?'✓ Tamamlandı':num+' / '+total,'stat402')
- let meter=part402(row,'progress','');meter.max=total;meter.value=ok?total:Math.min(num,total);meter.setAttribute?.('aria-label',title)
- if(detail&&!ok)part402(row,'span',detail,'wide402')
- part402(row,'span','🪙 +'+reward+' altın'+(ok?' alındı':''),'coin402 wide402')
- }
- quests.forEach(([title,count,gold],n)=>task(['🏠','⚔','◆'][n],title,Math.min(steps[n],count),count,gold,done.includes(n)))
- const win=Math.min(2,p.w),lv=Math.min(2,level(s,i))
- task('🏰','Sınır beyi',win+lv,4,135,p.quest4,'Zafer '+win+'/2  ·  Toplam mülk seviyesi '+lv+'/2')
- part402(group,'h4','Başarımlar  ·  '+stars.length+'/6')
- const tray=part402(group,'div','','badges402')
- badges.forEach((name,n)=>part402(tray,'span',(stars.includes(n)?'★ ':'☆ ')+name,stars.includes(n)?'coin402':''))
- }
 }
 let lounge=null
 const faces=['🐺','🦊','🐉','🦅','🦁','🐻']
@@ -90,7 +66,7 @@ function panel30(title){
  let d=$('book30');d.replaceChildren()
  const add=(tag,text,fn)=>{let el=document.createElement(tag);el.textContent=text;if(fn)el.onclick=fn;d.append(el);return el}
  add('button','Kapat',()=>d.close()).style.float='right'
- add('small','TAÇ VE ZAR   /   4.5.1');add('h2',title)
+ add('small','TAÇ VE ZAR   /   4.5.2');add('h2',title)
  if(!d.open)d.showModal()
  return add
 }
@@ -133,7 +109,7 @@ function lesson30(stage=0){
  for(let i of [0,1])add('button',data[2+i],()=>{
  if(i!==[1,0,0,1][stage]){note.textContent=data[4];return}
  if(stage<3)lesson30(stage+1)
- else{let done=panel30('Eğitim tamamlandı');done('p','Klasik modda rakibin kalesini yıkabilir, onu iflasa sürükleyebilir veya 20 tur sonunda puanla kazanabilirsin.');done('button','Ana menü',()=>$('book30').close())}
+ else{let done=panel30('Eğitim tamamlandı');done('p','Klasik modda son ayakta kalan oyuncu kazanır. 20 tur sonunda kalanların puanları karşılaştırılır.');done('button','Ana menü',()=>$('book30').close())}
  })
 }
 function music30(){

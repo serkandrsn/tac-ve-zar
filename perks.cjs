@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs')
-let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v451.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
+let {game,act,impact,equip}=Function(fs.readFileSync('TacVeZar-v454.html','utf8').split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,impact,equip}')()
 for(let [one,two] of [[0,1],[1,2],[2,0]]){
 let s=game(),p=s.p[0],q=s.p[1];s.phase='roll'
 let play=k=>act(s,0,k)

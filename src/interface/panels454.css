@@ -1,0 +1,35 @@
+body #panel :is(#goals,#bag,#scores,#record453,#jump402,#actions)[hidden],body #panel #jump402 button[hidden]{display:none!important}
+body:not(.lobby) #panel #jump402:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0;gap:7px}
+body:not(.lobby) #panel #jump402 button{width:100%;min-height:46px;line-height:1.2}
+body:not(.lobby) #panel #jump402 button.chosen454{grid-column:1/-1;background:linear-gradient(#356269,#233548);border-color:#ffce73}
+.chosen454:before{content:'▴  '}
+body:not(.lobby) #panel #jump402 button.ready454{border-color:#f5cc71;box-shadow:0 0 8px #f5b73366;color:#ffdf8f}
+#panel :is(#goalTitle,#scoreTitle,#bagtitle){font:700 15px/1.4 Georgia;color:#f4d089;margin:2px 0 8px}
+#panel :is(#goals,#bag,#record453,#scores){min-width:0;margin:5px 0;padding:7px}
+#panel #goalRows{grid-template-columns:minmax(0,1fr)}
+#panel #goalRows .player402{padding:8px;text-align:left}
+#panel #goalRows .player402 h3{margin:10px 0 5px;font:700 17px Georgia}
+#panel #goalRows .task402{display:grid;grid-template-columns:1fr auto;gap:3px;padding:7px 3px;font:13px/1.35 system-ui}
+#panel #goalRows :is(.wide402,progress,.claim454){grid-column:1/-1;width:100%}
+#panel #goalRows progress{height:7px}
+#panel #goalRows .prize454{background:#fff1ba99;border:1px solid #b5833f;padding:8px;border-radius:6px}
+#panel #goalRows .claim454{background:#175047;border:2px solid #ad7936;color:#fff0c7;min-height:39px;font-weight:700}
+#panel #goalRows .claim454:disabled{background:#514a39}
+#panel .land454{grid-column:1/-1;border:1px solid #9f794f;background:#191c27;border-radius:6px;overflow:hidden}
+#panel .land454 header{display:flex;align-items:center;justify-content:space-between;color:#ffd694;background:linear-gradient(100deg,#363545,#242331);font:700 14px Georgia;padding:8px 11px;margin:0;min-height:0}
+#panel .land454.own454 header{background:linear-gradient(105deg,#772a29,#421a23)}
+#panel .land454 .estate454{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:7px 10px;text-align:left;color:#ffebcf;font-size:13px}
+.estate454+.estate454{border-top:1px solid #514639}
+.estate454 strong{filter:brightness(1.4)}
+.estate454 small{color:#e1c99f;font-size:12px;text-align:right}
+#panel .landTools454{display:flex;flex-wrap:wrap;gap:5px;grid-column:1/-1}
+.landTools454:empty{display:none!important}
+body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) .landTools454 button:not(.active351){display:flex;flex:1 1 65px;align-items:center;gap:2px;max-width:130px;min-height:48px;aspect-ratio:auto;border:1px solid #a78c64;background:#283847;color:#ffe5a8;font:600 12px/1.2 system-ui;padding:5px 2px}
+body:not(.lobby) #panel #actions.turn351.squares453 .landTools454 button:disabled{opacity:.52}
+#players454{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+#players454 button{border-radius:4px;border:1px solid #525261;min-width:0;background:#222231;color:#e3dece;font-weight:600;min-height:34px;font-size:13px;overflow-wrap:anywhere;padding:4px}
+#players454 button.selected{background:#614027;color:#ffe3a8;border-color:#ffc972}
+#players454 button.selected:before{content:'✓ '}
+@media(min-width:1130px){body:not(.lobby) #hits{height:calc(100svh - 210px)}}
+@media(max-width:520px){body:not(.lobby) #panel #jump402 button{font-size:13px}#panel .land454 .estate454{padding:6px}.estate454 small{font-size:11px}}
+

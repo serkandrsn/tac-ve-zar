@@ -19,8 +19,11 @@ function delta450(el,delta,label){
 }
 function packCompare450(row,v,p){
  let old=p.pack.find(a=>a.on&&a.slot===v.slot)
- if(v.on||!old)return
- if(old.stat===v.stat)delta450(row,(strength(v)-strength(old))*(v.stat===3?10:1),['hasar','koruma','kritik','gelir'][v.stat])
- else part402(row,'span','Kuşanılan · '+['Hasar','Koruma','Kritik','Gelir'][old.stat]+' +'+strength(old)*(old.stat===3?10:1),'delta450')
+ if(v.on)return
+ const stat=['hasar','savunma','kritik','altın/tur']
+ if(!old||old.stat===v.stat)delta450(row,(strength(v)-(old?strength(old):0))*(v.stat===3?10:1),stat[v.stat])
+ else {
+ part402(row,'span','▲ '+stat452(v),'plus451')
+ part402(row,'span','▼ '+stat452(old).replace('+','−')+' · çıkarılacak','curse402')
+ }
 }
-

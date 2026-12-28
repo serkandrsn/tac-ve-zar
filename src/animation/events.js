@@ -12,7 +12,7 @@ function result451(c,age){
  const height=63+rows.length*23+(loot.length?24+lines.length*13:0),top=118-height/2
  const fade=still420()?1:Math.min(1,age/190,(c.until-c.start-age)/240)
  ctx.save();ctx.globalAlpha=Math.max(0,fade)
- rect(-18,-72,324,378,'#071118aa')
+
  frame(18,top,252,height,'#f1c473')
  rect(21,top+3,246,height-6,'#10232c')
  text361('♛  '+name+' yenildi',top+21,'#ffe3a2',230,15)
@@ -92,42 +92,7 @@ function chest361(c,age,still){
  stamp(slotOf(p.n)?29:28,0,-13-16*rise,32)
  }
  ctx.restore()
- if(age<980){text361(age<450?'Hazine sandığı':'Sandık açılıyor…',166,gold,175,13);return}
- ctx.save();ctx.globalAlpha=reveal
- text361(gear[p.n],141,rarity,182,13)
- text361(item(p.n).split(' · ').slice(1).join(' · '),155,cream)
- text361(p.status+(p.coins?' · +'+p.coins+' altın':''),169,gold,184)
- lines361('Ek ödül · '+p.extra,184,184)
- ctx.restore()
-}
-function renderCue361(c){
- const age=Math.max(0,Date.now()+(mode==='net'?clockDelta:0)-c.start)
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches
- if(c.report)return result451(c,age)
- const intro=still?1:Math.min(1,age/270)
- ctx.save()
- ctx.globalAlpha=Math.min(1,intro,Math.max(0,(c.until-c.start-age)/240))
- ctx.translate(144,122);ctx.scale(.87+.13*intro,.87+.13*intro);ctx.translate(-144,-122)
- const big=!!c.prize,top=big?24:49,bottom=big?216:195
- frame(43,top,202,bottom-top,'#dcb264')
- rect(47,top+4,194,bottom-top-8,'#0b1b2c')
- text361(s.names[c.i]+(c.tilePos==null?'':'   ·   Kare '+(c.tilePos+1)),top+16,'#ffda92',175)
- if(big){halo420(c,age,still);chest361(c,age,still)}
- else{
- const id=({ev:16,kale:14,arena:20,tapınak:21,şifa:21,kristal:22,hazine:23,şans:24,kuşatma:15,düello:28,demirci:28,canavar:12,zindan:19,portal:22,mezarlık:13,kumarhane:24,'kara borsa':23})[c.kind]??22
- const y=119+(still?0:Math.sin(age/260)*2)
- halo420(c,age,still)
- const em=({kristal:1,tapınak:2,şifa:2,şans:3,sandık:4,hazine:4})[c.kind]
- if(em!=null&&painted407())icon407(em,144,y,53)
- else if(c.kind==='canavar'&&s.f)beast(144,y,s.f.species,2)
- else stamp(id,144,y,44)
- text361(cueTitle361(c),137,gold,180,14)
- lines361(c.text,153)
- }
- rect(53,bottom-7,182*Math.max(0,1-age/(c.until-c.start)),1.5,'#eec976')
- ctx.restore()
-}
-function sounds(){
+} function sounds(){
  actionSound362()
  if(s.phase!==previous){
   if(s.move){
@@ -170,4 +135,5 @@ function sounds(){
  }
 }
 let shop='',preview=''
+
 

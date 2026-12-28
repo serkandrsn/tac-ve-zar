@@ -1,0 +1,88 @@
+body:not(.lobby){background:radial-gradient(ellipse at 30% 10%,#243845,#131c26 72%);color:#f0e6d3}
+body:not(.lobby) header h1,body:not(.lobby) summary{font-family:Georgia,serif;color:#f3d497}
+body:not(.lobby) #board401{border:3px double #d1ac6c;border-radius:5px;box-shadow:0 0 0 3px #322a29,0 10px 26px #06081180;image-rendering:auto}
+body:not(.lobby) :is(#panel,#bag,#record453,#goals,#scores),body:not(.lobby) aside{background:linear-gradient(110deg,#282634,#191924);border:3px double #af956d;box-shadow:inset 0 0 0 3px #121723,0 3px 9px #090d18;border-radius:5px;color:#eee4d4;padding:10px}
+body:not(.lobby) #stats article{background:linear-gradient(135deg,#203e58,#12273a);border:3px double #839ba8;border-radius:5px;color:#f9e8b9}
+body:not(.lobby) #stats article:nth-child(2){background:linear-gradient(125deg,#622227,#341322)}
+body:not(.lobby) #stats article:nth-child(3){background:linear-gradient(135deg,#19443d,#162c27)}
+body:not(.lobby) #stats article:nth-child(4){background:linear-gradient(135deg,#4f305e,#2c1b35)}
+body:not(.lobby) #stats article.active{border-color:#f2cb7a;box-shadow:inset 0 0 12px #ffba4522,0 0 6px #ffc35288}
+.coins453{display:inline-flex;align-items:center;background:linear-gradient(#735030,#372119);border:1px solid #cb9f50;font:bold .93em Georgia;color:#ffdf8d;padding:0 .6em 0 0;border-radius:2em;white-space:nowrap;vertical-align:middle}
+.coins453:before{content:'';width:1.56em;height:1.56em;margin:-2px .24em -2px -3px;background:var(--ref4) 1.8% 50%/400% auto;clip-path:circle(47%)}
+body:not(.lobby) #msg{background:linear-gradient(165deg,#7c2525,#451321);color:#ffeccc;border-block:3px double #c79959;box-shadow:0 3px 5px #08091477;padding:9px 12px;border-radius:3px;font:600 14px/1.4 system-ui;margin-bottom:8px}
+body:not(.lobby) #panel #actions button.menu351,body:not(.lobby) #jump402 button,body:not(.lobby) header button,body:not(.lobby) #filters button,.owners453 button,body:not(.lobby) #panel .special453{color:#f5e4c5;border:3px double #9c9290;border-radius:5px;background:linear-gradient(155deg,#494557,#282837 75%);text-align:left;box-shadow:inset 0 0 0 2px #212332,0 2px 3px #080a16;font:600 14px/1.3 system-ui;position:relative;padding:8px}
+body:not(.lobby) #panel #actions button.menu351{grid-column:auto;min-height:47px}
+body:not(.lobby) #panel #actions button.menu351:hover,body:not(.lobby) #jump402 button:hover{background:linear-gradient(#56495a,#392933);border-color:#f4c980}
+body:not(.lobby) #filters button.selected,body:not(.lobby) header #home452{background:linear-gradient(#81282b,#421525);border-color:#ce995d}
+body:not(.lobby) #jump402{grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:wrap}
+body:not(.lobby) #jump402 button{background:linear-gradient(#344856,#1c2b36);text-align:center;flex:1;padding:6px 3px;font-size:13px}
+body:not(.lobby) #panel #actions.turn351 button.roll451,body:not(.lobby) #panel #actions.turn351 button.special453{grid-column:span 1;width:100%!important;min-height:43px!important;border-radius:6px;text-align:center;padding:5px!important}
+body:not(.lobby) #panel #actions.turn351.dice451 button:is(.roll451,.special453){grid-column:span 3}
+.stances453{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+body #panel #actions .stances453 button{min-height:40px;padding:4px;font-size:13px;background:#181e2a;border:1px solid #58556a;color:#e4d8c8}
+.stances453 small{display:block;font-size:11px;opacity:.9}
+body #panel #actions .stances453 button[aria-pressed=true]{background:#3c4752;color:#ffdf95;border-color:#dbac65}
+body:not(.lobby) #panel #actions.turn351.squares453{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+body:not(.lobby) #panel #actions.turn351.squares453 button:is(.roll451,.special453){grid-column:span 2}
+body:not(.lobby) #panel #actions.turn351.squares453 button:not(.roll451,.special453,.active351){grid-column:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:7px 4px;aspect-ratio:1;min-height:min-content;align-self:stretch;font-size:13px;line-height:1.21;white-space:normal;background:linear-gradient(142deg,#344656,#192534);border:3px double #b59052;box-shadow:inset 0 0 0 2px #141e28;border-radius:8px;color:#ffdfae}
+body #actions .squares453 .info451,body #panel #actions.squares453 .info451{font-size:12px}
+body #panel #actions.squares453 button:disabled{opacity:.72}
+body:not(.lobby) #panel #actions.turn351.squares453 button.market453,.region453{grid-column:span 2;display:grid;grid-template-columns:44px 1fr;gap:2px 7px;text-align:left;aspect-ratio:auto;box-shadow:inset 0 0 12px #80502873,0 3px 5px #090811;background:linear-gradient(105deg,#dbc094,#fff0cc 60%,#e5c799);border:2px solid #91663b;color:#3f2719;text-shadow:none;padding:9px;align-content:center;border-radius:4px}
+.market453 strong,.market453 small,.market453 b{grid-column:2;font:700 14px Georgia;color:#402511}
+.market453 small,.market453 b{font:600 12px/1.3 system-ui}
+.market453 .symbol453,.potion453{grid-column:1;grid-row:1/4;width:44px;height:44px;object-fit:contain;background:#453024;border:2px solid #906633;border-radius:5px;box-sizing:border-box}
+.potion453{background:var(--ref5) 6% 58%/525% auto}
+.region453{display:flex;flex-direction:column;text-align:center;font-size:13px;padding:0 5px 8px;align-items:stretch;gap:4px}
+.region453 b{background:#76221b;color:#ffe4aa;padding:4px;font:700 15px Georgia}
+.region453 b:after{display:block;content:'';margin:3px auto -4px;width:90px;height:51px;background:var(--ref0) 50% 29%/200% auto}
+#items .piece452>small,#items .piece452>button,.extra453{grid-column:1/-1}
+#items .piece452>small{color:#e7c384}
+.extra453 button,#items .piece452>button{background:#303344;color:#ffebc8;border:1px solid #87765f;font-size:13px;min-height:39px;padding:5px;margin:2px}
+#ledger453{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:left;margin-top:9px}
+.owners453{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+.owners453 button:disabled{color:#ffe3a4;border-color:#e9bc65}
+.entry453{padding:9px;border:1px solid #574f50;background:#191e2a;border-radius:5px;overflow-wrap:anywhere;font:13px/1.5 system-ui}
+.entry453 h3{margin:2px 0 7px;font:700 16px Georgia;color:#ffdb97}
+.entry453 div+div{border-top:1px solid #ffffff12;padding:4px 0}
+#hits>div{background:#302d3b;color:#f0e9e0;border-radius:4px;font:14px/1.4 system-ui;padding:9px}
+#hits small{display:block;margin-bottom:3px;color:#bcb4b0}
+body #panel button.new453{border-color:#ffce62!important;box-shadow:inset 0 0 16px #ffce6240,0 0 7px #ec992e!important}
+body #panel button.new453:after{content:'YENİ';position:absolute;top:-6px;right:2px;padding:1px 5px;border-radius:4px;background:#ffcf64;color:#532817;font:bold 10px system-ui}
+@media(max-width:1250px){body:not(.lobby) #panel #actions.turn351.squares453:not(.store453){grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:is(.roll451,.special453){grid-column:span 1}body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:not(.roll451,.special453,.active351){aspect-ratio:auto;min-height:94px}}
+@media(max-width:550px){#ledger453{grid-template-columns:1fr}body:not(.lobby) #panel #actions.turn351.squares453 button.market453{grid-template-columns:32px 1fr;padding:5px;gap:2px 4px}.market453 .symbol453,.potion453{width:31px;height:31px}.market453 strong{font-size:13px}body:not(.lobby) #jump402 button{font-size:12px}}
+
+@media(min-width:1130px){
+ body:not(.lobby){display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,19vw,365px);max-width:2048px;margin:auto;align-items:start;gap:10px;padding:7px}
+ body:not(.lobby) main{width:100%;max-width:none;margin:0;padding:0;grid-template-columns:min(44vw,81svh,calc(100% - 394px)) minmax(0,1fr);gap:8px 12px}
+ body:not(.lobby) main>canvas{width:100%!important;align-self:start;position:sticky;top:7px}
+ body:not(.lobby) aside{position:sticky;top:7px;width:100%;margin:0;max-width:none;box-sizing:border-box}
+ body:not(.lobby) #hits{height:calc(100svh - 132px);overflow:auto}
+ body:not(.lobby) #filters button{font-size:12px;padding:5px}
+}
+body:not(.lobby) #jump402 button#gear402:before,body:not(.lobby) #actions button[data-market=finance]:before,body:not(.lobby) #actions button[data-market=land]:before,body:not(.lobby) #actions button[data-market=store]:before{content:'';display:inline-block;background-image:var(--ref2);background-size:400% auto;width:26px;height:26px;flex:0 0 26px;background-position:7% 14%;vertical-align:middle}
+body:not(.lobby) #jump402 button#gear402:before{background-position:93% 14%;margin-right:4px}
+body:not(.lobby) #actions button[data-market=land]:before{background-position:7% 86%}
+body:not(.lobby) #actions button[data-market=store]:before{background-position:50% 86%}
+body:not(.lobby) #panel #actions.squares453:not(.store453) button:is(.action451,.menu351){aspect-ratio:auto}
+body:not(.lobby) #panel #actions.turn351.squares453 button:not(.roll451,.special453,.active351){aspect-ratio:auto;min-height:98px}
+body:not(.lobby) #panel #actions.turn351.squares453 button.market453{min-height:70px}
+@media(min-width:1251px){body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:not(.roll451,.special453,.active351){aspect-ratio:1;min-height:min-content}}
+body:not(.lobby) #panel #actions.turn351.squares453 .group403{grid-column:1/-1}
+
+body:not(.lobby) #panel #actions.turn351.squares453:not(.store453){grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:is(.roll451,.special453){grid-column:span 3}
+body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:not(.roll451,.special453,.active351){
+ grid-column:span 2;aspect-ratio:auto;min-height:106px;height:auto;line-height:1.23;gap:3px;padding:6px;box-sizing:border-box}
+body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) .region453{grid-column:span 3}
+body:not(.lobby) #actions.squares453 .info451{line-height:1.27}
+@media(max-width:390px){body:not(.lobby) #panel #actions.turn351.squares453:not(.store453) button:not(.roll451,.special453,.active351){grid-column:span 3}}
+body:not(.lobby) #panel #actions .market453 .symbol453{width:100%;height:auto;margin:0}
+body:not(.lobby) #panel #actions button.menu351:last-child:nth-child(even){grid-column:1/-1}
+body:not(.lobby) #actions .new453{position:relative}
+body:not(.lobby) #panel #actions .menu351.new453{border-color:#efb550!important}
+#record453[hidden]{display:none!important}
+body:not(.lobby) #items .piece452>button:disabled{opacity:.65}
+#items .piece452>button,#items .extra453{grid-column:1/-1}
+body:not(.lobby) #items .piece452>strong,body:not(.lobby) #items .piece452>.stat402{grid-column:2}
+body:not(.lobby) #items .piece452>img{grid-column:1;grid-row:1/3}
+body:not(.lobby) #journal #hits small{font-weight:600;line-height:1.4;color:#d2b68a}

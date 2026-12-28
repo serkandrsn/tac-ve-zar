@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -22,7 +22,7 @@ $('actions').children[11].onclick();$('nick').value='A';$('pick4').onclick();$('
 
 const rows403=()=>$('actions').children
 const names403=()=>rows403().map(el=>el.textContent).join('|')
-for(const [key,x,y] of [['Ekonomi','Şirket ve yatırım','Banka ve inşaat'],['Ekipman','Donanım','Atölye ve kalıntılar'],['Diplomasi','Ticaret','Anlaşma ve ittifak']]){
+for(const [key,x,y] of [['Ekonomi','Şirket ve yatırım','Banka'],['Diplomasi','Ticaret','Anlaşma ve ittifak']]){
 const find403=()=>rows403().find(el=>el.textContent.includes(key))
 const before403=names403()
 find403().onclick()
@@ -30,5 +30,7 @@ if(!names403().includes(x)||!names403().includes(y)||rows403().filter(el=>el.cla
 find403().onclick()
 if(names403()!==before403)throw Error('close '+key)
 }
-console.log('3 menu groups, 6 sections, return to original menu OK')
+$('gear402').onclick()
+if(!$('bag').open||!$('bagtitle').textContent.includes('Ekipman')||!$('bagtitle').textContent.includes('Donanım'))throw Error('Unified gear')
+console.log('Inventory and 2 menu groups, 4 sections, return to original menu OK')
 `)()

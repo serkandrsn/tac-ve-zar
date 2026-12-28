@@ -1,43 +1,69 @@
 features-ui.cjs 0 12 cards, menus, chart, save and ultimate UI OK 
 arena.cjs 0 2016 cases OK 
 audio362.cjs 0 17 filtered sound profiles, stop, hide and unmute OK 
-balance.cjs 0 Draw/P1/P2 [ 4, 342, 354 ] mean rounds 19.97142857142857 
+balance.cjs 0 Draw/P1/P2 [ 6, 353, 341 ] mean rounds 19.93857142857143 
 boss.cjs 0 200 boss checks OK 
 build.cjs 0  
+cases452.cjs 0 { low: 206, combat: 327 } 
+cases453.cjs 0 640 single store rewards, turn lock, luck, simultaneous gain and repayment OK 
 clone.cjs 0 192 clone scenarios OK 
+controls454.cjs 0 450 UI checks 
 dice.cjs 0 Preview OK 
 economy.cjs 0 Cost, dice, rent OK 
-expansion.cjs 0 420 expansion matches, barter, auction, mortgages, cast, clones OK 
+expansion.cjs 1  32)
+    at Module._load (node:internal/modules/cjs/loader:1453:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 555,
+  expected: 445,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+
 fair451.cjs 0 { runs: 2100, high: 0, clump: 0, bossNear: 0, uneven: 0 } 
 illustrations450.cjs 0 7 maps, 96 equipped animations, 48 attack poses, 25 item variants OK 
 maps.cjs 0 Seven map UI simulations OK 
+matrix454.cjs 0 {
+  games: 756,
+  actions: 247752,
+  loot: 27526,
+  commands: 'atk,battle,big,buy,cash,cast,chest,claim,class,deeper,detour,drink,enter,firm,fort,guard,herbs,hp,leave,long,pass,path,pay,perk,pet,pick,plan,raid,risk,roll,route,rune,short,skill,small,stance,sword,tick,tree,ultimate,wall'
+} 
 menu.cjs 0 mock UI OK 
-menus403.cjs 0 3 menu groups, 6 sections, return to original menu OK 
-mobile362.cjs 0 Finished map 0 players 2 round 20 winner 1
-Finished map 1 players 3 round 10 winner 2
-Finished map 2 players 4 round 8 winner 0
-Finished map 3 players 2 round 9 winner 0
+menus403.cjs 0 Inventory and 2 menu groups, 4 sections, return to original menu OK 
+mobile362.cjs 0 Finished map 0 players 2 round 20 winner 0
+Finished map 1 players 3 round 10 winner 1
+Finished map 2 players 4 round 14 winner 0
+Finished map 3 players 2 round 16 winner 1
 Finished map 4 players 3 round 20 winner 0
-Finished map 5 players 4 round 10 winner 3
+Finished map 5 players 4 round 10 winner 1
 Finished map 6 players 2 round 20 winner 0
-Mobile simulation 256 moves 755 combat ticks 334 events
+Mobile simulation 295 moves 856 combat ticks 366 events
 Local clock, paused dice, cache invalidation, 210 touch targets OK 
 monsterhp.cjs 0 8 species, no drain or revival, dungeon phase, loot and player lifesteal OK 
 multi.cjs 0 270 matches, trade and turn order OK 
-network.cjs 0 Taç ve Zar v4.5.1 hazır
+network.cjs 0 Taç ve Zar v4.5.4 hazır
 Password, ready, chat, timing, bot, reconnect OK 
-online-event.cjs 0 Taç ve Zar v4.5.1 hazır
+online-event.cjs 0 Taç ve Zar v4.5.4 hazır
 HTTP shared event, turn lock and timer OK 
+ownership454.cjs 0 Taç ve Zar v4.5.4 hazır
+19 HTTP client inventory checks 
 perks.cjs 0 Pets, runes and equipment OK 
 play.cjs 0 Solo UI OK 
 play4.cjs 0 Solo UI OK 
-presentation.cjs 0 11 menus, toggle, Kervan, bank, roll order OK
+presentation.cjs 0 8 menus, toggle, Kervan, bank, roll order OK
 Store and board chests, sound, mute, second seat, deduplication and bounds OK 
 profile.cjs 0 Tutorial, profile, awards, history and backup OK 
-rematch.cjs 0 Taç ve Zar v4.5.1 hazır
+regress454.cjs 0 OK 29 seats, store, loot, trader, claims, trade, property management and rent 
+rematch.cjs 0 Taç ve Zar v4.5.4 hazır
 HTTP full match + two votes + rematch OK 
 report451.cjs 0 3 shared boss payouts and 9 individual loot reports OK 
-room4.cjs 0 Taç ve Zar v4.5.1 hazır
+room4.cjs 0 Taç ve Zar v4.5.4 hazır
 HTTP full game + rematch 4 humans 0 bots
 HTTP full game + rematch 2 humans 2 bots 
 rotation.cjs 0 42 anchors, 252 camera paths, grouped pawns OK
@@ -52,9 +78,10 @@ timeline.cjs 0 Dice hold, landing delay, tile events, input lock, pause/resume a
 verify.cjs 0 36 paths, 12 ultimates and clone isolation OK
 Loan, tax, deposit, routes, fort and siege OK
 Dungeon, insured defeat, 156 talents, 110 equipment types, 30 relics, gems, fusion, forms OK
-Winners 697 means [ 459.4447632711621, 464.2252510760402 ] caps [ 340, 255 ] 
+Winners 695 means [ 454.65323741007194, 464.1208633093525 ] caps [ 303, 254 ] 
 visual36.cjs 0 12 unique portraits, reference IDs, 42 tooltips, 12 attacks, camera return, weather OK 
 world4.cjs 0 Cosmetics, alliance, guard cost, merchant, detour, legend, ultimate, quest and 140 hazard placements OK 
-test.cjs 0 Taç ve Zar v4.5.1 hazır
+test.cjs 0 Taç ve Zar v4.5.4 hazır
 100 games OK
 online OK 
+expansion.cjs 0 RETEST 420 expansion matches, barter, auction, mortgages, cast, clones OK

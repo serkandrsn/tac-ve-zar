@@ -1,5 +1,9 @@
 function show(){
- clear36()
+ try{render454()}finally{refreshPanels454()}
+}
+function render454(){
+ $('home452').hidden=!mode
+ refresh453();clear36()
  focusBoard362()
  cueShown361=!!cue361()
  remember30()
@@ -23,7 +27,7 @@ if(cueShown361){
  if(c){
  $('actions').replaceChildren()
  $('msg').textContent=s.names[c.i]+' · '+cueTitle361(c)
- $('bag').hidden=true
+ journal();inventory();if(open454==='goals')goals();if(open454==='scores')scorePanel()
  const key=s.uid+'-'+c.start
  if(key!==heard361){
  heard361=key
@@ -45,8 +49,8 @@ sounds()
 const picking=!!mode&&!(mode==='local'&&s.t>=s.humans)&&s.phase==='class'&&(mode==='local'||s.ready&&me===s.t)
 document.body.className=!mode?'lobby':s.phase==='class'?'lobby picking':''
 $('banner').hidden=!!mode;studio4(picking)
-inventory()
-paint();$('stats').innerHTML=s.p.map((p,i)=>'<article class="'+(i===s.t?'active':'')+'"><b>'+s.names[i]+' · '+score(s,i)+' puan</b><br><small>'+((roles[p.role]||'Sınıf seçimi')+(form(p)?' · '+form(p):''))+' · Sv '+p.lvl+' · '+(p.lvl===8?'MAX':p.xp+' DP')+'</small><br>🪙 '+p.g+'　🏰 '+p.c+' (Sv '+fort(p)+')'+'<br>♥ '+p.hp+'/'+p.h+'　⚔ '+p.a+' 🛡 '+p.def+' ⌂ '+level(s,i)+'<div class="life"><div style="width:'+100*p.hp/p.h+'%;background:'+(p.hp/p.h<.3?'#ff7564':'#62dca0')+'"></div></div></article>').join('')
+inventory();turn453()
+paint();$('stats').innerHTML=s.p.map((p,i)=>'<article class="'+(i===s.t?'active':'')+'"><b>'+s.names[i]+(p.out?' · ELENDİ':' · '+score(s,i)+' puan')+'</b><br><small>'+((roles[p.role]||'Sınıf seçimi')+(form(p)?' · '+form(p):''))+' · Sv '+p.lvl+' · '+(p.lvl===8?'MAX':p.xp+' DP')+'</small><br><span class=coins453>'+p.g+' ALTIN</span>　🏰 '+p.c+' (Sv '+fort(p)+')'+'<br>♥ '+p.hp+'/'+p.h+'　⚔ '+p.a+' 🛡 '+p.def+' ⌂ '+level(s,i)+'<div class="life"><div style="width:'+100*p.hp/p.h+'%;background:'+(p.hp/p.h<.3?'#ff7564':'#62dca0')+'"></div></div></article>').join('')
 if(typeof Image!=='undefined')Array.from($('stats').children).forEach((box,i)=>{box.style.borderLeft='5px solid '+colors[i];let pic=portrait(Math.max(0,s.p[i].role),i);pic.className='profile';box.prepend(pic)})
 if(mobile362.matches&&s.p.length>2){
  const bar=$('stats'),active=bar.children?.[s.t]
@@ -106,7 +110,7 @@ if(!s.ready){
  if(['localhost','127.0.0.1'].includes(location.hostname))m.textContent+=' · Bu bağlantı yalnızca bu bilgisayarda çalışır.'
  btn('Bağlantıyı kopyala',async()=>{try{await navigator.clipboard.writeText(url);m.textContent='Bağlantı kopyalandı · Oda '+code}catch{let b=$('invitebox');b.value=url;b.className='visible';b.select()}})
  if(navigator.share)btn('Paylaş',()=>navigator.share({title:'Taç ve Zar',url}).catch(()=>{}))
- btn('Ana menü',()=>location.assign(location.pathname));return}}
+ btn('Ana menü',backHome);return}}
 if(s.move){m.textContent=s.names[s.t]+' • Hamle yapılıyor…';return}
 m.textContent=s.log
 if(s.phase==='end'){
@@ -114,15 +118,21 @@ if(s.phase==='end'){
  if(mode==='local')btn('Rövanş · Yeni tahta',()=>{for(let n=0;n<s.humans;n++)act(s,n,'again');show()})
  else if(s.votes[me])m.textContent+=' · Rakibin yanıtı bekleniyor'
  else a('again',s.votes.some(Boolean)?'Rövanşı kabul et':'Rövanş iste')
- btn('Ana menü',()=>location.assign(location.pathname));return}
+ btn('Ana menü',backHome);return}
 if(s.t>=s.humans){m.textContent=s.f?'Bilgisayar savaşıyor · '+s.f.type:s.phase==='class'?'Bilgisayar kahramanını seçiyor…':s.log+' · Bilgisayarın sırası';return}
 if(mode==='net'&&s.phase==='trade'&&s.offer.seller===me){a('cancel','Teklifi geri çek');return}
 if(mode==='net'&&me!==s.t){m.textContent+=' · Sıra '+s.names[s.t]+' oyuncusunda';return}
+if(s.phase==='gate'){
+ m.textContent='Zindan · 5 kat · Giriş 150 altın. Getiri garanti değil.'
+ a('enter',p.g>=150?'Zindana gir · 150 altın':'Yetersiz altın · 150 gerekli');$('actions').lastChild.disabled=p.g<150
+ a('leave','Pas geç');return}
 if(s.phase==='depth'){
- let d=s.run;m.textContent='Zindan · '+d.depth+'/5 tamamlandı · '+d.gold+' altın · Yenilirsen hazine kaybolur'
- a('deeper','Kat '+(d.depth+1)+' · '+chambers[d.rooms[d.depth]])
- if(!d.detour&&d.depth<4)a('detour','Gizli mahzen · Muhafız savaşı ve +165 hazine')
- a('leave','Ayrıl · +'+d.gold+(d.depth>=3?' ve nadir eşya':''));return}
+ let d=s.run
+ m.textContent='Zindan · '+d.depth+'/5  ◆  Hazine '+d.gold+' altın · '+(d.last||s.log)
+ a('deeper','Kat '+(d.depth+1)+(d.depth===4?' · Son boss':' · Keşfet'))
+ if(!d.detour&&d.depth<4)a('detour','Gizli mahzen · Güçlü düşman, ek altın şansı')
+ a('leave','Ayrıl · '+d.gold+' altın al')
+ part402($('actions'),'div','Yenilirsen hazine kaybolur. Kazandığın eşyalar sende kalır.','caption');return}
 if(s.phase==='chance'&&s.deal==='curse'){m.textContent=sites.mezarlık;a('safe','Geç');if(p.hp>15)a('risk','Lanetli eşya al');return}
 if(s.phase==='chance'&&s.deal){let market=s.deal==='market';m.textContent=sites[market?'kara borsa':'kumarhane'];if(p.g>=(market?80:60))a('risk',market?'Satın al':'Şansını dene');a('safe','Geç');return}
 if(s.phase==='chance'){m.textContent='Kayıp sunak · %55 olasılıkla +6 kalıcı hasar, aksi halde −25 can';a('safe','80 altın al');a('risk','Risk al');return}
@@ -170,7 +180,7 @@ if(s.phase==='ev'){
 let d=s.zones[p.pos],other=s.regions[d].find(x=>x!==p.pos)
 m.textContent+=' · Bölge '+districts[d]+' · Diğer mülk #'+(other+1)+' · '+(s.owners[other]?s.names[s.owners[other].i]:'Boş')
 if(o&&o.i!==s.t){a('pay','Kira öde · '+rent(s,p.pos));a('battle','Ele geçir')}
-else{if(p.g>=landCost(s,p.pos)&&(!o||o.l<5))a('buy',o?'Yükselt · 180':'Satın al · '+landCost(s,p.pos));a('pass','Geç')}}
+else{if(p.g>=landCost(s,p.pos)&&(!o||!o.loan&&o.l<5))a('buy',o?'Yükselt · 180':'Satın al · '+landCost(s,p.pos));a('pass','Geç')}}
 if(s.phase==='kristal'){a('hp','Can +25');a('atk','Saldırı +5');a('cash','Altın +220')}
 if(s.f){
  let f=s.f
@@ -189,17 +199,18 @@ if(!f.cast&&p.ready<=s.r&&p.g>=140&&!f.pending)a('cast',skills[p.role]+' · 140'
   for(let speed of [1,1.5,2])a('speed'+speed,(speed===s.speed?'✓ ':'')+speed+'×')
 }
 }
-async function api(data){
+async function api(data,epoch){
 let r=await fetch('/api',{method:'POST',signal:AbortSignal.timeout(9000),body:JSON.stringify(data)})
 if(!r.ok){if(data.join)$('online').open=true;throw Error(await r.text())}
-let v=await r.json();$('err').textContent=''
+let v=await r.json();if(epoch!==epoch452)return;$('err').textContent=''
 if(v.token){$('pass28').value='';token=v.token;code=v.code;me=v.me;mode='net';setup=false;try{sessionStorage.setItem('tz1-'+code,token)}catch{}history.replaceState({},'','/?oda='+code)}
 lounge=v.lobby
  if(v.rev>rev){clockDelta=v.now-Date.now();s=v.s;rev=v.rev;show()}
  updateLobby(v.now)}
-async function request(data){
-if(locked){if(data.k||data.join||data.chat||data.ready!==undefined)setTimeout(()=>request(data),80);return}locked=true
-try{await api(data)}catch(e){$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{locked=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
+async function request(data,epoch=epoch452){
+if(epoch!==epoch452)return
+if(locked){if(data.k||data.join||data.chat||data.ready!==undefined)setTimeout(()=>request(data,epoch),80);return}locked=true
+try{await api(data,epoch)}catch(e){if(epoch!==epoch452)return;$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{if(epoch!==epoch452)return;locked=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
 function join(id){let saved;try{saved=sessionStorage.getItem('tz1-'+id)}catch{}request({join:true,code:id,token:saved,cfg:setup?config:undefined,password:$('pass28').value,name:$('alias28').value,icon:$('icon28').selectedIndex,seconds:Number($('time28').value)})}
 function send(k){if(paused||cue361())return;if(mode==='local'){playAction(s,s.t,k);show()}else request({code,token,k,rev})}
 show()

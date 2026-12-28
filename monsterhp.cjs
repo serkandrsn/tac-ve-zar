@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v451.html','utf8'),assert=require('assert/strict')
+const html=require('fs').readFileSync('TacVeZar-v454.html','utf8'),assert=require('assert/strict')
 const {game,act,clash}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,clash}')()
 function encounter(id,final=false){
  const s=game(),p=s.p[0]
@@ -21,7 +21,7 @@ p.role=3;p.a=15;f.y=Math.floor(f.max[1]/2)+1
 let initial=f.y,max=f.max[1]
 tick(s);assert.equal(f.stage,2);assert.equal(f.max[1],max);assert.equal(f.y,initial-s.history[0].damage)
 const remain=f.y;tick(s);assert.equal(f.y,remain)
-p.a=1000;tick(s);assert.equal(f.y,0);tick(s);assert(!s.run&&p.artifacts.length===1)
+p.a=1000;tick(s);assert.equal(f.y,0);tick(s);assert(!s.run&&p.bossWin&&s.report451.rows[0][2]>=100)
 s=encounter(7);p=s.p[0];p.perks=[70];p.hp=s.f.x=30
 clash(s,s.f,p,s.p[1],true,false,20,[])
 assert(p.hp>30)

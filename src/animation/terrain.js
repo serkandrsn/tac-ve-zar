@@ -128,7 +128,7 @@ function masonry407(i,tile,at,front,right,cap,path,owner){
 }
 function prop407(i,tile,x,y,id,o,t){
  if(!painted407())return false
- if(gates407(i))return true
+ if(tile==="kale")return false
  if(tile==='ev'&&o&&pictures[44]?.naturalWidth){
  shade(x,y+1,7);figure420(43+o.l,x,y+2,16+o.l*1.75)
  return true

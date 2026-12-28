@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -24,7 +24,7 @@ for(let id of ['tree','path','finance','fort','workshop','pack','store']){
  shop=id;show()
  if($('actions').children.some(x=>String(x.textContent).includes('undefined')))throw Error(id)
 }
-send('path1');send('firm');send('fort');send('chart');send('deeper');send('ultimate');paint()
+send('path1');send('firm');send('fort');send('chart');s.run.rooms[0]=2;send('deeper');send('ultimate');paint()
 if(!player35.spent||!player35.firm||player35.fort!==2||player35.path!==1||!loadMatch(false).s.run)throw Error('state')
 console.log('12 cards, menus, chart, save and ultimate UI OK')
 `)()

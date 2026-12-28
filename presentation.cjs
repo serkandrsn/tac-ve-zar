@@ -1,4 +1,4 @@
-const html=require('fs').readFileSync('TacVeZar-v451.html','utf8')
+const html=require('fs').readFileSync('TacVeZar-v454.html','utf8')
 class Element{
  prepend(...x){this.children.unshift(...x)} toDataURL(){return 'data:'} getContext(){return new Proxy({},{get:()=>()=>{}})} children=[];style={setProperty(){}};classList={toggle(){}}
  append(...x){this.children.push(...x)}
@@ -21,24 +21,24 @@ const player=s.p[0],actions=$('actions')
 player.lvl=3;player.perks.push(69);s.raid={hp:50,hits:[0,0]};show()
 let labels=()=>actions.children.map(x=>x.textContent)
 const initial=labels(),menus=initial.filter(x=>x.startsWith('▾ '))
-if(menus.length!==11)throw Error(menus)
+if(menus.length!==8)throw Error(menus)
 for(const title of menus){
  actions.children[labels().indexOf(title)].onclick()
  let selected=title.replace('▾','▴')
- if(labels()[0]!==initial[0]||labels()[1]!==selected||labels().slice(2).some(x=>/^(▴|▾|Titan|Şanslı zar)/.test(x)))throw Error(labels())
- if(title.includes('Kervan')&&!labels()[2].includes('Ustalık'))throw Error('order')
+ if(labels()[0]!==initial[0]||labels()[1]!==initial[1]||labels()[2]!==selected||labels().slice(3).some(x=>/^(▴|▾|Titan|Şanslı zar)/.test(x)))throw Error(labels())
+ if(title.includes('Kervan')&&!labels()[3].includes('Ustalık'))throw Error('order')
  if(title.includes('Ekonomi')&&!labels().some(x=>x.includes('Kredi')))throw Error('bank')
- actions.children[1].onclick()
+ actions.children[2].onclick()
  if(JSON.stringify(labels())!==JSON.stringify(initial))throw Error('close')
 }
-console.log('11 menus, toggle, Kervan, bank, roll order OK')
+console.log('8 menus, toggle, Kervan, bank, roll order OK')
 
 let now361=Date.now()
 Date.now=()=>now361
 unlock()
 let beforeAudio=plays
 send('chest')
-if(!cue361()?.prize||cue361().prize.extra!==label(player.pack[0])||plays-beforeAudio!==5)throw Error('store chest')
+if(!cue361()?.prize||cue361().prize.extra!==null||player.pack.length!==0||player.bag.length!==1||plays-beforeAudio!==5)throw Error('store chest')
 let afterAudio=plays;show();if(plays!==afterAudio)throw Error('duplicate sound')
 let data=JSON.parse(JSON.stringify(s))
 mode='net';me=1;s=data;s.ready=true;heard361='';muted=true;show()

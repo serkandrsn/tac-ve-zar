@@ -1,16 +1,28 @@
 function journal(){
+ history454()
  if(seen===s.events.length)return
  let box=$('hits'),top=box.scrollTop,old=box.scrollHeight
  $('count').textContent='· '+s.events.length
  box.replaceChildren()
  for(let e of [...s.events].reverse()){
+ if(e.detail453||/ → .* · \d+ hasar · .* can$| • \d+ adım • /.test(e.text))continue
+ if(/^Savaş raporu| · \+\d+ deneyim$| · \d+ adım|^Dünya bossu · .*can$/.test(e.text))continue
+ if(historyOwner454===-1&&/ · (Sıra geliri|Şifa \+)/.test(e.text))continue
+ if(historyOwner454!==-1&&!(e.people??[e.id]).includes(historyOwner454))continue
  if(filter&&e.cat!==['','savaş','ekonomi'][filter])continue
  let line=document.createElement('div'),tag=document.createElement('small')
- tag.textContent='Tur '+e.r+' · '+e.cat
+ let who=s.names[e.id]||''
+ let msg=e.text.startsWith(who+' · ')?e.text.slice(who.length+3):e.text
+ const global=/^(Dünya|Rövanş|Maç sonu)/.test(msg)
+ tag.textContent=({savaş:'⚔',ekonomi:'◉',genel:'✦'}[e.cat]||'◆')+' Tur '+e.r+(global||msg.startsWith(who)?'':'  ·  '+who)
+ if(msg.includes(' kazandı.'))tag.textContent='⚔ Tur '+e.r
+ if(msg.includes(' kazandı.'))msg=msg.split(' · Hasar')[0].replace(/ · [^·]*canla doğdu\.$/,'')
+ if(msg.includes(' → Dünya bossu'))msg=msg.split(' · ').slice(0,2).join(' · ')
  line.style.borderColor=e.special?gold:colors[e.id]
  if(e.special)line.className='special'
- line.append(tag,e.text);box.append(line)
+ line.append(tag,msg);box.append(line)
  }
+ $('count').textContent='· '+box.childElementCount
  if(!box.childElementCount)box.textContent='Bu kategoride henüz olay yok.'
  box.scrollTop=top>5&&seen>=0?top+box.scrollHeight-old:0
  seen=s.events.length
@@ -19,50 +31,98 @@ Array.from($('filters').children).forEach((b,n)=>{
  b.classList.toggle('selected',!n)
  b.onclick=()=>{filter=n;seen=-1;for(let x of $('filters').children)x.classList.toggle('selected',x===b);journal()}
 })
+let viewer452=-1,last452=''
 function inventory(){
- let p=s.p[solo?0:mode==='net'?me:s.t],box=$('bag')
- box.hidden=!mode||s.phase==='class'
+ const turn=s.uid+'-'+s.t
+ if(last452!==turn){last452=turn;viewer452=-1}
+ const index=mode==='net'?me:solo?0:viewer452>=0?viewer452:s.t<s.humans?s.t:0
+ const p=s.p[index],box=$('bag')
+ box.hidden=!mode||!p||s.phase==='class'
  if(box.hidden)return
- $('bagtitle').textContent=s.names[solo?0:mode==='net'?me:s.t]+' · 🎒 Envanter · Ekipman ('+p.bag.length+'/8) · Donanım '+p.pack.length+'/12'
- let list=$('items');list.replaceChildren()
- let info=document.createElement('div')
- info.className='wide402';info.textContent='✦ '+traits[p.role]+' • '+(p.lvl===8?'En yüksek seviye':p.xp+'/100 deneyim')
- list.append(info)
- let companion=document.createElement('div')
- companion.className='wide402';companion.textContent='🐾 '+(p.pet<0?'Yoldaş seçilmedi':pets[p.pet]+' · '+benefits[p.pet])+' | '+(p.runes.map(n=>runes[n]).join(' + ')||'Rün yok')+' '+(combos[combo(p)]||'')
- list.append(companion)
-
- const colors=['#f4e5d2','#70deff','#d9acff','#ffcb61','#ff99b0']
- const title=t=>part402(list,'h3',t,'head402 wide402')
- title('⚔ Temel ekipman  ·  '+p.bag.length+'/8')
- for(let n of p.bag){
- let b=document.createElement('button')
- if(b.dataset)b.dataset.slot=String(slotOf(n));
- b.className='tile402'
- let armor=slotOf(n),worn=p.worn.includes(n),color=colors[tier(n)-1]
- b.style.borderLeft='4px solid '+color
- part402(b,'strong',gear[n]).style.color=color
- part402(b,'span',(n>=6?'Efsanevi':rarity[n%3])+' · '+(armor?'🛡 Koruma +'+tier(n):'⚔ Hasar +'+2*tier(n)),'stat402')
-  b.disabled=mode==='local'&&s.t>=s.humans||p.worn.includes(n)||s.phase!=='roll'||mode==='net'&&me!==s.t
- part402(b,'span',worn?'✓ Kuşanıldı':b.disabled?'Sıranı bekle':'Kuşan →',worn?'stat402':'coin402')
- b.onclick=()=>send('wear'+n);b.prepend(jewel450(armor,tier(n)-1,n))
- if(!worn)delta450(b,(tier(n)-tier(p.worn[armor]))*(armor?1:2),armor?'koruma':'hasar')
- list.append(b)
+ 
+ const mine=index===s.t&&s.phase==='roll'&&!p.out&&!cue361()&&!paused
+ const manage=!p.out&&!['end','trade','auction'].includes(s.phase)&&!cue361()
+ $('bagtitle').textContent=s.names[index]+' · 🎒 Envanter · Ekipman ('+p.bag.length+'/8) · Donanım '+p.pack.length+'/12'
+ const list=$('items');list.replaceChildren()
+ if(mode==='local'&&!solo&&s.humans>1){
+ const group=part402(list,'div','','wide402 owners452')
+ for(let n=0;n<s.humans;n++){
+ let b=part402(group,'button',s.names[n]+(n===s.t?' • Sıra onda':''));b.disabled=n===index
+ b.onclick=()=>{viewer452=n;inventory();refresh453()}
+ }}
+ const info=t=>part402(list,'div',t,'wide402')
+ info(cue361()?'Olay tamamlanınca işlemler açılacak.':p.out?'Elendi · İzleyici':mine?'Kuşanmak için eşyayı seç.':'Sıra sende değilken çantadaki eşyaları satabilir veya geliştirebilirsin. Kuşanmak için kendi zar sıranı bekle.')
+ info('🪙 '+p.g+' altın  ·  '+traits[p.role]+' • '+(p.lvl===8?'En yüksek seviye':p.xp+'/100 deneyim'))
+ info('🐾 '+(p.pet<0?'Yoldaş seçilmedi':pets[p.pet]+' · '+benefits[p.pet])+' | '+(p.runes.map(n=>runes[n]).join(' + ')||'Rün yok')+' '+(combos[combo(p)]||''))
+ function action(parent,key,label,enabled){
+ let button=part402(parent,'button',label)
+ button.disabled=!enabled
+ const stamp=s.uid,revision=rev
+ button.onclick=()=>{
+ if(!enabled||owner453()!==index||s.uid!==stamp||paused||cue361()||mode==='net'&&revision!==rev)return
+ if(mode==='net')request({code,token,k:key,rev})
+ else if(mode==='local'&&index<s.humans){
+ const timer=aiTime
+ playAction(s,index,key);show()
+ if(s.t>=s.humans)aiTime=timer
  }
- if(!p.bag.length)list.append('Sandık açarak veya canavar yenerek eşya kazan.')
-
- title('◆ Donanım  ·  '+p.pack.length+'/12')
- if(!p.pack.length)part402(list,'span','Henüz donanım yok.','wide402')
- for(let v of p.pack){
- let row=part402(list,'section','','tile402'),color=colors[v.rank]
- row.style.borderLeft='4px solid '+color
- part402(row,'strong',['⚔','🛡','🪖','💍','📿'][v.slot]+' '+sets[v.set]+' '+slots[v.slot]+' +'+v.plus).style.color=color
- part402(row,'span',ranks[v.rank]+' · '+(v.on?'✓ Kuşanıldı':'◇ Çantada'))
- part402(row,'span',['⚔ Hasar +','🛡 Koruma +','🎯 Kritik %','🪙 Gelir +'][v.stat]+strength(v)*(v.stat===3?10:1),'stat402')
- row.prepend(jewel450(v.slot,v.rank,v.set));packCompare450(row,v,p)
+ }
+ }
+ for(const equipped of [true,false]){
+ const title=part402(list,'h3',equipped?'✓ Kuşanılmış':'🎒 Çantada','head402 wide402')
+ let count=0
+ function tile(slot,rank,name,text,set=0){
+ count++
+ const row=part402(list,'section','','tile402 piece452')
+ row.style.borderLeft='4px solid '+metals450[rank]
+ row.append(jewel450(slot,rank,set))
+ part402(row,'strong',name).style.color=metals450[rank]
+ part402(row,'span',text,'stat402')
+ return row
+ }
+ for(const n of p.bag.filter(n=>p.worn.includes(n)===equipped).sort((a,b)=>slotOf(a)-slotOf(b)||base452(p,b)-base452(p,a))){
+ const armor=slotOf(n),value=base452(p,n),stat=armor?'savunma':'hasar'
+ const row=tile(armor,tier(n)-1,gear[n],'+'+value+' '+stat,n)
+ part402(row,'small','Temel '+slots[armor])
+ if(equipped)action(row,'unwear'+armor,'Çıkar',mine)
+ if(!equipped){
+ delta450(row,value-base452(p,p.worn[armor]),stat)
+ const bar=part402(row,'div','','controls452')
+ action(bar,'wear'+n,'Kuşan',mine)
+ const level=p.improve?.[n]||0
+ action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · 100',manage&&p.g>=100&&level<5)
+ action(bar,'vendor-'+n,'Sat · '+(30+tier(n)*15+level*30),manage)
+ }}
+ for(const v of p.pack.filter(v=>v.on===equipped).sort((a,b)=>a.slot-b.slot||strength(b)-strength(a))){
+ const id=p.pack.indexOf(v)
+ const row=tile(v.slot,v.rank,sets[v.set]+' '+slots[v.slot],stat452(v),v.set)
  if(v.gem!=null)part402(row,'span','◆ '+jewels[v.gem],'coin402')
- if(v.curse)part402(row,'span','☠ Lanet · Her tur −3 can','curse402')
+ if(v.curse)part402(row,'span','☠ −3 can/tur','curse402')
+ part402(row,'small',ranks[v.rank]+' · Set donanımı')
+ packCompare450(row,v,p)
+ const bar=part402(row,'div','','controls452')
+ action(bar,'put-'+id,v.on?'Çıkar':'Kuşan',mine)
+ action(bar,'forge-'+id,v.plus>=5?'En yüksek':'Geliştir · 100',(v.on?mine:manage)&&p.g>=100&&v.plus<5)
+ if(!v.on)action(bar,'cashout-'+id,'Sat · '+price(v),manage)
+ if(mine){
+ const tools=part402(row,'details','','extra453')
+ part402(tools,'summary','Atölye ve ticaret')
+ if(v.gem==null)jewels.forEach((text,n)=>action(tools,'gem-'+id+'-'+n,text+' · 120',p.g>=120))
+ let y=p.pack.findIndex(b=>canFuse(v,b))
+ if(y>=0)action(tools,'fuse-'+id+'-'+y,'Birleştir · '+label(p.pack[y])+' tüket · 80',p.g>=80)
+ if(!v.on)s.p.forEach((r,b)=>{if(b!==index&&!r.out){
+ action(tools,'give-'+id+'-'+b,s.names[b]+' · 150 teklif et',!s.traded)
+ r.pack.forEach((z,j)=>{if(!z.on)action(tools,'swap-g-'+id+'-'+b+'-'+j,'Takas · '+s.names[b]+' · '+label(z),!s.traded)})}})
+ if(tools.childElementCount===1)tools.remove?.()
  }
- if(p.perks.length)title('✦ Yetenekler')
+ }
+ title.textContent+=' · '+count
+ if(!count)info(equipped?'Henüz eşya kuşanılmadı.':'Çanta boş.')
+ }
+ info('Temel ekipman ve set donanımı birlikte kullanılabilir. İki aynı set parçası +4 hasar · Toplam +'+setPower(p))
+ for(let n of p.artifacts||[])info('💎 '+relicText(n))
+ if(p.perks.length)part402(list,'h3','✦ Yetenekler','head402 wide402')
  for(let n of p.perks)part402(list,'div','✦ '+talents[n],'stat402')
 }
+
+

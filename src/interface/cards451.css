@@ -34,3 +34,17 @@ body #panel #actions .tools451 button.action451{grid-template-columns:20px minma
 #actions .tools451 button:last-child:nth-child(odd){grid-column:1/-1}
 body #panel #actions .tools451 button{min-width:0;overflow-wrap:anywhere}
 #actions .action451 .info451{white-space:normal}
+
+#home452{background:#592e2a;color:#ffedc5;border:1px solid #ce986a;min-height:38px;padding:6px 12px;border-radius:9px;font-weight:700}
+#home452[hidden]{display:none!important}
+body #items .piece452{display:grid;grid-template-columns:36px minmax(0,1fr);gap:5px 9px;align-content:start}
+#items .piece452 img{grid-row:1/3}
+#items .piece452 span:not(.stat402){grid-column:1/-1}
+#items .piece452 .controls452,#items .owners452{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+#items .controls452 button,#items .owners452 button{border:1px solid #537c74;min-height:39px;flex:1 1 auto;border-radius:7px;background:#1d4442;color:#fff3d6;padding:6px;font-size:13px}
+#items .controls452 button:disabled{color:#b1bfc0;background:#20313a}
+#items .owners452 button:disabled{border-color:#f2c569;color:#ffe6a0}
+#items .controls452 button:enabled:hover{background:#436657}
+#items .plus451{color:#9ef3bb}
+#items .curse402{color:#ffa191}
+@media(max-width:650px){body #home452{min-height:41px}#items .controls452 button{min-height:44px}}

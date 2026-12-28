@@ -1,5 +1,5 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
-const html=fs.readFileSync(__dirname+'/TacVeZar-v451.html','utf8')
+const html=fs.readFileSync(__dirname+'/TacVeZar-v454.html','utf8')
 const {game,playAction,computer}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,playAction,computer}')()
 const rooms=new Map()
 const away=(r,i)=>Date.now()-r.seen[i]>30000
@@ -58,10 +58,10 @@ http.createServer(async(req,res)=>{
  if(typeof chat==='string'&&chat.trim()){r.chat.push({me,text:chat.trim().slice(0,160)});r.chat=r.chat.slice(-50)}
  if(s.ready&&typeof k==='string'&&k!=='tick'&&k.length<=80){
  if(k==='again'&&s.phase==='end'&&rev<=r.rev&&rev>=r.rev-s.humans+1)step(r,k,me)
- else if(rev===r.rev&&(me===s.t||k==='cancel'&&s.offer?.seller===me))step(r,k,me)
+ else if(rev===r.rev&&(me===s.t||/^(forge|cashout|raise|vendor)-[0-9]{1,2}$/.test(k)||k==='cancel'&&s.offer?.seller===me))step(r,k,me)
  }
  let lobby={flags:r.flags,icons:r.icons,away:r.seen.map((_,n)=>away(r,n)),chat:r.chat,seconds:r.seconds,until:r.until}
  res.setHeader('Content-Type','application/json')
  res.end(JSON.stringify({now:Date.now(),code,me,token:join?token:undefined,rev:r.rev,s:rev===r.rev&&!join?undefined:s,lobby}))
  }catch{fail('Bağlantı hatası')}
-}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v4.5.1 hazır'))
+}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v4.5.4 hazır'))

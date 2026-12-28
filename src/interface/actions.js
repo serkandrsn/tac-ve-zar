@@ -4,10 +4,11 @@ function forecast(key){
  return {cost,ns,spots:ns.map(n=>(p.pos+n)%42)}
 }
 function prediction(x){
- const q=s.p.find((v,n)=>n!==s.t&&v.pos===x&&!truce(s,s.t,n)),t=s.tiles[x]
+ const q=s.p.find((v,n)=>!v.out&&n!==s.t&&v.pos===x&&!truce(s,s.t,n)),t=s.tiles[x]
  if(t==='arena')return 'Rastgele rakip klonu'
  if(q)return 'Düello · '+s.names[s.p.indexOf(q)]+' · '+q.hp+' can'
  if(truce(s,s.t,s.homes.indexOf(x))||t==='ev'&&s.owners[x]&&truce(s,s.t,s.owners[x].i))return 'Anlaşma · Güvenli geçiş'
+ if(t==='kale'&&s.p[s.homes.indexOf(x)]?.out)return 'Yıkık kale · Güvenli geçiş'
  if(t==='kale')return x===s.homes[s.t]?'Kendi kalen · İyileşme':'Kuşatma · 90 can · 14 saldırı'
  if(t==='ev'&&s.owners[x]?.i===s.t)return s.owners[x].l<5?'Kendi mülkün · Yükseltme 180':'Kendi hisarın'
  return describeTile(x).split(' · ').slice(1,-1).join(' · ')
@@ -26,21 +27,8 @@ function style451(button,key,label){
  part402(button,'strong',title,'name451')
  if(rest.length)part402(button,'span',rest.join(' · '),'info451')
 }
-function equip451(v,p){
- let box=part402($('actions'),'section','','item451')
- const color=metals450[v.rank]||gold
- box.style.borderLeft='4px solid '+color
- box.append(jewel450(v.slot,v.rank,v.set))
- part402(box,'strong','#'+(p.pack.indexOf(v)+1)+' · '+sets[v.set]+' '+slots[v.slot]+'  +'+v.plus).style.color=color
- part402(box,'span',ranks[v.rank]+(v.on?'  ·  ✓ Kuşanıldı':'  ·  🎒 Çantada'),'info451')
- part402(box,'span',['⚔ Hasar +','🛡 Koruma +','🎯 Kritik %','🪙 Gelir +'][v.stat]+strength(v)*(v.stat===3?10:1),'plus451')
- if(v.gem!=null)part402(box,'span','◆ '+jewels[v.gem],'coin402')
- if(v.curse)part402(box,'span','☠ Lanet · Tur başına −3 can','curse402')
- packCompare450(box,v,p);return box
-}
-
 function market(p,a){
- const group403=({bank:'finance',pack:'workshop',pact:'trade'})[shop]||shop
+ const group403=({bank:'finance',pact:'trade'})[shop]||shop
  function heading403(t){
  const head=document.createElement('h3');head.className='group403';head.textContent=t;$('actions').append(head)
  }
@@ -49,7 +37,7 @@ function market(p,a){
  const open=group403===id
  btn((open?'▴ ':'▾ ')+title,()=>{
  const panel=$('actions'),top=panel.getBoundingClientRect?.().top
- preview='';shop=open?'':id;sale={x:null,buyer:null};show()
+ ack453(id);preview='';shop=open?'':id;sale={x:null,buyer:null};show()
  if(top!=null&&typeof window!=='undefined'){
  const diff=panel.getBoundingClientRect().top-Math.max(8,top)
  if(Math.abs(diff)>1)window.scrollBy(0,diff)
@@ -58,17 +46,31 @@ function market(p,a){
  const button=$('actions').lastChild
  button.className=open?'active351':'menu351'
  if(button.dataset)button.dataset.market=id
- button.setAttribute?.('aria-expanded',String(open))
+ button.setAttribute?.('aria-expanded',String(open));mark453(button,id)
  }
- function offer(k,l,ok){a(k,l);let b=$('actions').lastChild;b.disabled=!ok;style451(b,k,l)}
+ function offer(k,l,ok){a(k,l);let b=$('actions').lastChild;b.disabled=!ok;if(shop==='store')product453(b,k,l);else style451(b,k,l)}
  function line(txt){let el=document.createElement('div');el.className='caption';el.textContent=txt;$('actions').append(el)}
-if(p.lvl>=2&&p.path==null)link('path','Uzmanlık seç')
+btn(shop==='dice'?'▴ Özel zar':'⚄ Özel zar',()=>{preview='';shop=shop==='dice'?'':'dice';show()})
+ $('actions').lastChild.className='special453'
+ if(!shop){
+ const group=part402($('actions'),'div','','stances453')
+ ;['⚖ Dengeli','⚔ Hücum','🛡 Savunma'].forEach((text,n)=>{
+ let b=part402(group,'button',text)
+ b.setAttribute?.('aria-pressed',String(s.stance===n))
+ b.title=['Standart hasar','Verilen +5 · Alınan +3','Verilen −3 · Alınan −4'][n]
+ b.onclick=()=>send('stance'+n)
+ part402(b,'small',['Standart','Vur +5 / Al +3','Vur −3 / Al −4'][n])
+ })
+ }
+ if(shop&&shop!=='dice')$('actions').classList?.toggle('squares453',true)
+ if(shop==='store')$('actions').classList?.toggle('store453',true)
+ if(p.lvl>=2&&p.path==null)link('path','Uzmanlık seç')
  link('finance','Ekonomi')
 link('fort','Kale · Sv '+fort(p))
- link('workshop','Ekipman')
- link('store','Mağaza');link('dice','Özel zar');link('land','Bölgeler')
+
+ link('store','Mağaza');link('land','Bölgeler')
  link('trade','Diplomasi')
- link('strategy','Taktik · '+stances[s.stance])
+
 
 
 
@@ -92,13 +94,13 @@ link('fort','Kale · Sv '+fort(p))
  if(!p.insured)offer('insure','Yenilgi sigortası · 60 / tek kullanımlık',p.g>=60)
  else line('Sigorta aktif')
  if(p.borrow)line('Kalan borç · '+p.borrow.due)
- s.p.forEach((v,b)=>{if(b!==s.t)offer('lend'+b,s.names[b]+' · 200 borç ver / 4 × 55 al',!v.borrow&&!s.traded&&p.g>=200&&s.r+4<=limit(s))})
+ s.p.forEach((v,b)=>{if(b!==s.t&&!s.p[b].out)offer('lend'+b,s.names[b]+' · 200 borç ver / 4 × 55 al',!v.borrow&&!s.traded&&p.g>=200&&s.r+4<=limit(s))})
  }
  if(shop==='fort'){
  if(merchant4(s)&&p.merchant4!==s.r){
  line('Gezgin tüccar · Tur başına bir alışveriş')
  offer('herbs','Şifalı ot · +35 can · 55 altın',p.hp<p.h&&p.g>=55)
- offer('merchant','Nadir donanım · 135 altın',p.pack.length<12&&p.g>=135)
+ offer('merchant','Nadir donanım · '+traderPrice454(s)+' altın',p.pack.length<12&&p.g>=traderPrice454(s))
  }
  line('🏰 Dayanıklılık '+p.c+'/'+maxFort(p)+' · Her seviye +10 dayanıklılık ve +4 muhafız canı')
  if(fort(p)<10)offer('fort','Seviye '+(fort(p)+1)+' · '+upgrade(p)+' altın',p.g>=upgrade(p))
@@ -108,7 +110,7 @@ link('fort','Kale · Sv '+fort(p))
  else offer('plan'+n,title+' · '+c+' altın / Sv '+l+(pre!=null?' + '+fortPlans[pre][0]:''),allowed(p,n))
  })
  }
-if(shop==='store')offer('chart','Hazine haritası · 90 / hemen zindana gir, ikinci kat gizli oda',p.g>=90)
+
  if(!shop&&s.raid)offer('raid','Titan · '+s.raid.hp+' can · Katıl',!p.sent)
  if(!shop&&p.perks.includes(69))offer('lucky','Şanslı zar',s.r>=(p.lucky||0))
  if(shop==='tree'){
@@ -119,61 +121,17 @@ if(shop==='store')offer('chart','Hazine haritası · 90 / hemen zindana gir, iki
  offer('tree1','Koruma '+p.tree[1]+' · İlk darbede +5 kalkan',ok)
  line('💎 Kalıntı hasarı +'+(p.relic||0))
  }
- if(group403==='workshop'){
- heading403('Donanım'+' · '+p.pack.length+'/12')
- line('Aynı setten iki parça +4 hasar · Set bonusu +'+setPower(p)+' · Satış için önce çıkar')
- if(!p.pack.length)line('Mağazadan sandık aç veya canavar yen.')
- p.pack.forEach((v,id)=>{
- const box=equip451(v,p);offer('put-'+id,v.on?'Çıkar':'Kuşan',true)
- offer('forge-'+id,'Geliştir · 100',p.g>=100&&v.plus<5)
- if(!v.on){
- s.p.forEach((r,b)=>{if(b!==s.t)r.pack.forEach((z,y)=>{if(!z.on)offer('swap-g-'+id+'-'+b+'-'+y,'Takas · '+s.names[b]+' · '+label(z),!s.traded)})})
- offer('cashout-'+id,'Sat · '+price(v),true)
- s.p.forEach((_,b)=>{if(b!==s.t)offer('give-'+id+'-'+b,s.names[b]+' · 150 teklif et',!s.traded)})}
- if(v.gem==null)jewels.forEach((text,n)=>offer('gem-'+id+'-'+n,text+' · 120',p.g>=120))
- let y=p.pack.findIndex(b=>canFuse(v,b))
- if(y>=0)offer('fuse-'+id+'-'+y,'#'+(y+1)+' tüket · '+ranks[v.rank+1]+' / 80',p.g>=80)
- if(box?.nextElementSibling){
- const tools=document.createElement('div')
- tools.className='tools451'
- while(box.nextElementSibling)tools.append(box.nextElementSibling)
- box.append(tools)
- }
- })
- }
- if(group403==='workshop'){
- heading403('Atölye ve kalıntılar')
- line('🪽 Dönüşüm · '+(form(p)||'Henüz yok')+' / 2 rün ve Sv 4 → Grifon (−4 hasar al) / yeni okul pasifi ve 2 zafer → Ejder (+6 vur, öncelikli)')
- line('💎 Kalıntılar · '+(p.artifacts?.length||0)+'/30 · Bosslardan düşer')
- for(let n of p.artifacts||[])line(relicText(n))
- line('İki kuşanılmamış eşit nadirlikte eşyayı birleştir. İkinci eşya tüketilir. Taşlar kalıcıdır.')
- }
  if(group403==='finance'){
- heading403('Banka ve inşaat')
+ heading403('Banka')
  offer('loan',p.debt?'Kalan borç '+p.debt:'Kredi +300 · 6 × 60',!p.debt)
- for(let [x,v] of Object.entries(s.owners)){
- let name='#'+(+x+1)+' '+['','Kulübe','Ev','Malikâne','Kule','Kale'][v.l]
- if(v.i===s.t){
- line(name+' · Kira '+rent(s,x))
- if(!v.guard)offer('guard-'+x,'Muhafız tut · 125 altın · +30 can / +4 saldırı',!v.loan&&p.g>=125)
- else line('Muhafız görevde · +30 can / +4 saldırı')
- offer('mort-'+x,v.loan?'İpoteği kaldır · 150':'İpotek +120',!v.loan||p.g>=150)
- offer('build-'+x,'Yükselt · 180',!v.loan&&!s.used&&p.g>=180&&v.l<5)
- }else if(v.l>1)offer('raidland-'+x,name+' sabotaj · 160',!p.sabotage&&p.g>=160&&!truce(s,s.t,v.i))
- }
  }
 
- if(shop==='strategy'){
-  line('Bu hamledeki savaş için seç. Zar atana kadar değiştirebilirsin.')
-  offer('stance0','Dengeli · Standart',s.stance!==0)
-  offer('stance1','Hücum · Verilen +5 / Alınan +3',s.stance!==1)
-  offer('stance2','Savunma · Verilen −3 / Alınan −4',s.stance!==2)
- }
+
  if(group403==='trade'){
  heading403('🤝 Anlaşma ve ittifak')
   line('Bu tur ve sonraki iki tur boyunca düello, kuşatma, mülk savaşı ve kira yok. Klonlar etkilenmez.')
   s.p.forEach((v,id)=>{
-   if(id===s.t)return
+   if(id===s.t||v.out)return
    if(truce(s,s.t,id))line(s.names[id]+' · '+s.pacts[pair(s.t,id)]+'. tur sonuna kadar')
    else {
  offer('pact'+id,s.names[id]+' · Barış teklif et',!s.offered)
@@ -192,7 +150,7 @@ if(shop==='store')offer('chart','Hazine haritası · 90 / hemen zindana gir, iki
  for(let x of owned)btn((sale.x===x?'✓ ':'')+'#'+(x+1)+' · '+districts[s.zones[x]]+' · Sv '+s.owners[x].l,()=>{sale={x,buyer:null};show()})
  if(owned.includes(sale.x)){
  line('Alıcıyı seç')
- s.p.forEach((v,n)=>{if(n!==s.t)btn((sale.buyer===n?'✓ ':'')+s.names[n]+' · '+v.g,()=>{sale.buyer=n;show()})})
+ s.p.forEach((v,n)=>{if(n!==s.t&&!v.out)btn((sale.buyer===n?'✓ ':'')+s.names[n]+' · '+v.g,()=>{sale.buyer=n;show()})})
  if(sale.buyer!==null&&sale.buyer!==s.t&&s.p[sale.buyer]){
  line('Teklif göndermek için fiyat seç')
  for(let cost of [120,180,240,360,480])offer('sell-'+sale.x+'-'+sale.buyer+'-'+cost,cost+' altın',s.p[sale.buyer].g>=cost)
@@ -216,10 +174,11 @@ if(shop==='store')offer('chart','Hazine haritası · 90 / hemen zindana gir, iki
   line('İksirler · Hamle başına bir kez')
   offer('small','♥ +25 · 60',!s.potion&&p.hp<p.h&&p.g>=60)
   offer('big','♥ +50 · 100',!s.potion&&p.hp<p.h&&p.g>=100)
-  line('Ekipman ve kale · Birini seç')
+  line('Sandık, kılıç veya onarım · Birini seç')
   offer('chest','Sandık · 120',!s.used&&p.g>=120&&p.bag.length<8)
   offer('sword','⚔ +4 · 150',!s.used&&p.g>=150)
   offer('wall','Kale +30 · 150',!s.used&&p.g>=150&&p.c<maxFort(p))
+  offer('chart','Zindan · 150 altın · 5 kat, kazanç garantisi yok',p.g>=150)
  }
  if(shop==='dice'){
   $('actions').classList?.toggle('dice451',true)
@@ -240,7 +199,8 @@ if(shop==='store')offer('chart','Hazine haritası · 90 / hemen zindana gir, iki
  }
  if(shop==='land'){
   line('Tam bölge başına +40 gelir ve %50 fazla kira')
-  s.regions.forEach((pair,d)=>line(districts[d]+' · '+pair.map(x=>'#'+(x+1)+' '+(s.owners[x]?s.names[s.owners[x].i]:'Boş')).join(' / ')+(full(s,s.t,d)?' ✓':'')))
+  const owned=pair=>pair.some(x=>s.owners[x]?.i===s.t)
+  s.regions.map((pair,d)=>({pair,d})).sort((a,b)=>Number(owned(b.pair))-Number(owned(a.pair))).forEach(({pair,d})=>region454(pair,d))
  }
 }
 let marked=-1,hover36=-1
@@ -248,7 +208,7 @@ function describeTile(n){
  const tile=s.tiles[n],o=s.owners[n],kind=s.beasts[n]
  let desc={
  'arena':'Klon arenası · Rakibin kopyasıyla savaş',
- 'kale':s.names[s.homes.indexOf(n)]+' kalesi · '+s.p[s.homes.indexOf(n)]?.c+' dayanıklılık',
+ 'kale':s.p[s.homes.indexOf(n)]?.out?'Yıkık kale · Güvenli geçiş':s.names[s.homes.indexOf(n)]+' kalesi · '+s.p[s.homes.indexOf(n)]?.c+' dayanıklılık',
  'şans':'Şans kartı · Rastgele bir olay',
  'kristal':'Kristal · Can, saldırı veya altın seç',
  'tapınak':'Tapınak · Canını tamamen doldur',
@@ -306,8 +266,8 @@ function scorePanel(){
   }
  }
  if(s.p.length>2){
- for(let i of [...s.p.keys()].sort((a,b)=>score(s,b)-score(s,a))){
- row(s.names[i],score(s,i)+' puan',s.p[i].w+' zafer · Ekonomi / Savaş '+points(s,i).join(' / '))
+ for(let i of [...s.p.keys()].sort((a,b)=>Number(!!s.p[a].out)-Number(!!s.p[b].out)||score(s,b)-score(s,a))){
+ row(s.names[i],s.p[i].out?'Elendi':score(s,i)+' puan',s.p[i].w+' zafer · Ekonomi / Savaş '+points(s,i).join(' / '))
  row('Ekonomi / Savaş',...points(s,i))
  }
  return
