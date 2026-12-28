@@ -7,6 +7,8 @@ function syncOptions455(){
  $('vol455').value=volume455
  $('value455').textContent='%'+volume455
 }
+$('done455').before($('pause'),$('home452'))
+for(const id of ['pause','home452'])$(id).addEventListener('click',()=>$('options455').close(),true)
 syncOptions455()
 $('settings455').onclick=()=>{syncOptions455();$('options455').showModal()}
 $('master455').onclick=()=>{$('sound').onclick();syncOptions455()}

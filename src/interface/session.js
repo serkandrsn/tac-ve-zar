@@ -2,6 +2,7 @@ function startMatch(one,level,data=null){
  if(!data&&loadMatch(one)&&!confirmStart){confirmStart={one,level};show();return}
  s=data?data.s:game(setup?config:{bots:one?1:0,level});setup=false;clockDelta=0;focus362='';mode='local';solo=one;difficulty=data?data.difficulty:level
  if(data){s.uid??='old-'+data.at;shiftTime(data.at)}
+ if(!data)s.names[0]=profile30
  if(one&&!data&&s.p.length===2)s.names[1]='Bilgisayar'
  $('room').textContent=one?'Tek oyuncu · '+difficulties[difficulty]:'Aynı cihaz'
  chooser=false;confirmStart=null;seen=-1;show()
@@ -19,6 +20,7 @@ function backHome(){
  if(mode==='net'){
  try{history.replaceState({},'',location.pathname)}catch{}
  }
+ leave457()
  epoch452++;locked=false;rev=-1;me=-1;token='';code='';lounge=null
  paused=0;mode='';solo=false;seen=-1;clockDelta=0;shop='';preview='';setup=false;chooser=false;confirmStart=null;focus362=''
  silence362();music30();s=game()
@@ -38,8 +40,9 @@ function updateLobby(now){
  if(!x||mode!=='net')return
 
  let time=s.ready&&s.phase!=='end'&&x.until&&!s.f&&!s.move&&!cue361()?Math.max(0,Math.ceil((x.until-now)/1000))+' sn':x.seconds?x.seconds+' sn':'Sınırsız'
- lobby455(x,time)
- let box=$('messages'),txt=x.chat.map(c=>faces[x.icons[c.me]]+' '+s.names[c.me]+' · '+c.text).join('\n')
+ $('status28').hidden=!s.ready
+ if(s.ready)lobby455(x,time)
+ let box=$('messages'),txt=x.chat.map(c=>faces[c.icon]+' '+c.name+' · '+c.text).join('\n')
  if(box.textContent!==txt){box.textContent=txt;box.scrollTop=box.scrollHeight}
  $('chatTitle').textContent='Sohbet ('+x.chat.length+')'
 }
@@ -71,7 +74,7 @@ function panel30(title){
  let d=$('book30');d.replaceChildren()
  const add=(tag,text,fn)=>{let el=document.createElement(tag);el.textContent=text;if(fn)el.onclick=fn;d.append(el);return el}
  add('button','Kapat',()=>d.close()).style.float='right'
- add('small','TAÇ VE ZAR   /   4.5.5');add('h2',title)
+ add('small','TAÇ VE ZAR   /   4.5.7');add('h2',title)
  if(!d.open)d.showModal()
  return add
 }
@@ -201,7 +204,7 @@ function studio4(on){
  controls4.forEach((id,j)=>$(id).selectedIndex=Number(last[j])||0)
  preview4=0
  $('nick').value=mode==='net'?s.names[s.t]:s.t===0?profile30:''
- $('nick').placeholder=s.names[s.t];$('nameError401').textContent=''
+ $('nick').readOnly=mode==='net';$('nick').placeholder=s.names[s.t];$('nameError401').textContent=''
  $('studio4').scrollIntoView?.({block:'nearest'})
  }
  $('nickname').hidden=s.match>1

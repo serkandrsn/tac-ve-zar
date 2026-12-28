@@ -77,8 +77,16 @@ function inventory(){
  if(row.dataset){row.dataset.slot=slot;row.dataset.rank=rank;row.style.setProperty?.('--accent456',metals450[rank])}
  if(!row.dataset)row.style.borderLeft='4px solid '+metals450[rank]
  const image=jewel450(slot,rank,set)
- row.append(rank===4&&typeof inspectMyth456==='function'&&real456()?inspectMyth456(image,name):image)
- part402(row,'strong',name).style.color=metals450[rank]
+ row.append(image)
+ if(rank===4&&real456()){
+ const zoom=part402(row,'button','Mitik ekipmanları görüntüle','zoom457')
+ zoom.onclick=()=>$('myths456').showModal()
+ }
+ const toggle=part402(row,'strong',name);toggle.style.color=metals450[rank]
+ toggle.tabIndex=0;toggle.setAttribute('role','button');toggle.setAttribute('aria-expanded','false')
+ const flip=()=>{const state=row.classList.toggle('open457');toggle.setAttribute('aria-expanded',String(state));if(!state)row.querySelectorAll('details').forEach(el=>el.open=false)}
+ toggle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}}
+ row.onclick=e=>{if(!e.target.closest('button,details,.controls452'))flip()}
  part402(row,'span',text,'stat402')
  return row
  }

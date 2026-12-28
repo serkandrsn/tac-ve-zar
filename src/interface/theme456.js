@@ -6,6 +6,7 @@ function sprite456(page,x,y,w,h){
  const node=document.createElement('i')
  node.className='sprite456';node.setAttribute('aria-hidden','true')
  Object.assign(node.style,{backgroundImage:'var(--sheet'+page+')',backgroundSize:204800/w+'% '+115200/h+'%',backgroundPosition:100*x/(2048-w)+'% '+100*y/(1152-h)+'%',aspectRatio:w+'/'+h})
+ clean457(node,page,x,y,w,h)
  return node
 }
 // x, y, width, height, horizontal and vertical caps, blank column and blank row.
@@ -26,6 +27,7 @@ function atlas456(d){
  const root=document.documentElement.style,pic=new Image()
  root.setProperty('--sheet'+d,'url("data:image/webp;base64,'+refs456[d]+'")')
  pic.onload=()=>{
+ loadIcons457(d,pic)
  const c=document.createElement('canvas'),g=c.getContext('2d')
  for(const [id,[x,y,w,h,a,b,u,v,edge]] of Object.entries(skins456[d])){
  c.width=2*a+2;c.height=v?2*b+2:h
@@ -77,13 +79,6 @@ if(real456()){
 const icons456={finance:[1027,677,26,25],fort:[1344,677,24,25],store:[1027,725,25,26],land:[1343,726,25,25],trade:[1027,775,25,26],tree:[1343,775,25,25],pet:[1027,831,25,25],raid:[1342,825,28,32],quest402:[1027,886,26,26],gear402:[1342,885,27,27],records453:[1027,935,26,26],scores454:[1342,934,26,26],dice:[1430,531,26,26],roll:[1102,531,28,28]}
 const arts456={firm:[118,373,54,54],invest:[341,371,52,57],insure:[562,370,52,57],lend:[781,376,57,48],loan:[120,527,57,62],fort:[1080,356,68,74],plan0:[1390,355,46,77],plan1:[1676,356,62,73],plan2:[1080,482,68,66],plan4:[1379,474,68,80],plan5:[1674,478,70,70],small:[120,782,54,57],big:[120,782,54,57],chest:[120,921,56,56],sword:[565,920,58,56],wall:[117,1006,59,60],chart:[569,1007,48,58]}
 const myth456={'Silah':[90,393],'Zırh':[497,344],'Kolye':[852,345],'Kalkan':[1207,346],'Asa':[1564,398]}
-function inspectMyth456(el,name){
- const b=document.createElement('button');b.type='button';b.className='illustration456'
- b.setAttribute('aria-label',name+' · Mitik ekipmanları görüntüle')
- b.title='Mitik ekipmanları görüntüle';b.append(el)
- b.onclick=()=>$('myths456').showModal()
- return b
-}
 function equipment456(slot,rank){
  const myth=rank===4&&myth456[slots[slot]]
  const [x,y]=[[116,879],[415,879],[712,879],[116,986],[415,986]][slot]
@@ -144,6 +139,7 @@ function decorate456(){
  panel.dataset.page=page
  panel.classList.toggle('paperPanel456',['finance','land','fort','store'].includes(page))
  panel.classList.toggle('compare456',quick)
+ $('scores').hidden=!quick
  document.querySelectorAll('#form28 input,#form28 button,#emoji28 button').forEach(el=>el.disabled=!!(mode==='net'&&s.phase!=='end'&&watching456(s,me)))
  if($('myths456').open&&open454!=='bag')$('myths456').close()
  if(!mode||s.phase==='class'){if($('settings455').querySelector('i')){$('settings455').textContent='⚙';$('home452').textContent='⏏ Çıkış';$('sound').querySelector('i')?.remove()}return}
@@ -167,7 +163,7 @@ function decorate456(){
  stats.scrollLeft=Math.max(0,stats.children[s.t].offsetLeft-stats.offsetLeft-5)
  }
  stats.dataset.turn=turn
- if(!muted&&!document.querySelector('#sound .sprite456'))$('sound').prepend(sprite456(1,1006,179,26,23))
+ 
  $('settings455').replaceChildren(sprite456(1,1522,178,26,25))
  if(!$('home452').querySelector('i')){$('home452').replaceChildren(sprite456(1,1574,178,24,24),' Çıkış')}
  for(const b of a.querySelectorAll('[data-market]'))label456(b,b.dataset.market,b.textContent.replace(/^[▴▾] /,'').replace('Yetenek ağacı','Yetenek Ağacı'))
@@ -175,7 +171,7 @@ function decorate456(){
  label456(a.querySelector('.special453'),'dice','Özel Zar')
  for(const id of Object.keys(pages454)){
  const b=$(id)
- label456(b,id,quick&&!b.hidden?'İstatistikler & Puan Tablosu':id==='scores454'?'Puan Tablosu':id==='records453'?'İstatistikler':b.textContent.replace(/^⚑ /,''))
+ label456(b,id,id==='records453'?'İstatistikler & Puan Tablosu':b.textContent.replace(/^⚑ /,''))
  }
  a.querySelectorAll('.stances453 button').forEach((b,n)=>{
  if(b.querySelector('i'))return

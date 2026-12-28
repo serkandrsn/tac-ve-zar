@@ -1,4 +1,4 @@
-const pages454={quest402:'goals',gear402:'bag',records453:'record453',scores454:'scores'}
+const pages454={quest402:'goals',gear402:'bag',records453:'record453'}
 let open454='',seat454='',goalOwner454=null,historyOwner454=-1,historyKey454=''
 function close454(){
  if(open454==='bag')viewer452=-1
@@ -85,7 +85,7 @@ function goals(){
  if(hidden)return
  $('world').textContent='✦ '+(world[s.weather.at(-1)]||'')
  if(open454!=='goals')return
- const box=$('goalRows');box.replaceChildren()
+ const box=$('goalRows'),heading=$('goalTitle');box.replaceChildren()
  const i=goalOwner454??owner453(),p=s.p[i]
  if(!p)return
  const group=part402(box,'div','','owners453')
@@ -93,6 +93,7 @@ function goals(){
  const button=part402(group,'button',s.names[n])
  button.disabled=n===i;button.onclick=()=>{goalOwner454=n;goals()}
  })
+ box.append(heading)
  const stars=s.badges[i],steps=progress(s,i),done=s.missions[i],list=contractRows454(s,i)
  const total=done.length+Number(!!p.quest4)+list.filter(t=>t.done).length
  $('goalTitle').textContent=s.names[i]+' · '+total+'/12 görev · '+stars.length+'/6 başarım'
@@ -125,7 +126,7 @@ function goals(){
  list.filter(t=>!t.repeat&&!t.ready).sort((a,b)=>Number(a.done)-Number(b.done)).forEach(render)
  part402(block,'h3','★ Başarımlar','head402')
  const tray=part402(block,'div','','badges402')
- badges.forEach((name,n)=>part402(tray,'span',(stars.includes(n)?'★ ':'☆ ')+name,stars.includes(n)?'coin402':''))
+ badges.forEach((name,n)=>part402(tray,'span',(stars.includes(n)?'★ ':'☆ ')+name,'tier457-'+[1,3,2,2,3,3][n]+(stars.includes(n)?' earned457':'')))
 }
 function history454(){
  const key=s.uid+'-'+s.names.join('|')

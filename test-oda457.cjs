@@ -1,0 +1,80 @@
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process')
+const port=Number(process.env.TEST_PORT)||8461
+const proc=spawn(process.execPath,['server.cjs'],{cwd:__dirname,env:{...process.env,PORT:port,HOST:'127.0.0.1'}})
+let n=0
+async function run(){
+ const call=async(d,re)=>{
+  const res=await fetch('http://127.0.0.1:'+port+'/api',{method:'POST',body:JSON.stringify(d)})
+  const txt=await res.text()
+  if(re){assert.equal(res.status,400);assert.match(txt,re);n++;return}
+  assert.equal(res.status,200,txt.slice(0,80));n++;return JSON.parse(txt)
+ }
+ const create=name=>({join:true,code:'',name})
+ await call(create('   '),/oyuncu adı/)
+ const host=await call(create('Deneme')),code=host.code
+ assert.match(code,/^[A-F0-9]{6}$/)
+ assert.equal(host.lobby.seats[1],null)
+ const join=name=>({...create(name),code})
+ let version=host.lobby.version
+ const as=(p,d,re)=>call({token:p.token,code,version,...d},re)
+ const edit=async(key,value,index)=>{const r=await as(host,{edit:{key,value,index}});version=r.lobby.version;return r}
+ await edit('count',3)
+ const four=await edit('count',4)
+ assert.equal(four.lobby.seats.filter(p=>!p).length,3)
+ await edit('password','test')
+ await call(join('Ali'),/şifre/)
+ const guest=await call({...join('Ali'),password:'test'})
+ version=guest.lobby.version
+ assert.ok(!JSON.stringify(guest).includes(host.token))
+ await as(guest,{edit:{key:'map',value:1}},/sahibi/)
+ await as(guest,{start:true},/sahibi/)
+ await as(host,{edit:{key:'release',index:1}},/bağlı/)
+ await as(guest,{ready:true})
+ const changed=await edit('map',2)
+ assert.equal(changed.lobby.flags[1],false)
+ await as(guest,{ready:true,version:version-1},/değişti/)
+ await edit('rule',1)
+ await edit('seconds',0)
+ await edit('bot',{name:'Bot 3',level:1},2)
+ await edit('bot',{name:'Kuzey',level:2},2)
+ await as(host,{start:true},/koltuklar/)
+ const third=await call({...join('Ada'),password:'test'})
+ version=third.lobby.version
+ assert.equal(third.me,3)
+ assert.equal(third.lobby.seats[2].level,2)
+ await as(host,{edit:{key:'count',value:3}},/boşalt/)
+ await call({...join('Dört'),password:'test'},/dolu/)
+ await as(host,{ready:true});await as(guest,{ready:true})
+ await as(host,{start:true},/koltuklar/)
+ const all=await as(third,{ready:true})
+ assert.ok(!all.s.ready)
+ await as(guest,{start:true},/sahibi/)
+ const start=await as(host,{start:true})
+ assert.equal(start.s.ready,true)
+ assert.deepEqual(start.s.names,['Deneme','Ali','Ada','Kuzey'])
+ assert.equal(start.s.cfg.map,2);assert.equal(start.s.cfg.rule,1)
+ assert.equal(start.s.cfg.bots,1);assert.equal(start.s.humans,3)
+ assert.equal(start.lobby.until,0)
+ const poll=await as(third,{rev:all.rev})
+ assert.equal(poll.me,2)
+ assert.equal(poll.s.names[poll.me],'Ada')
+ await as(host,{edit:{key:'map',value:3}},/başladı/)
+ let current=start
+ for(const user of [host,guest,third])current=await as(user,{k:'class1|Yeni|000',rev:current.rev})
+ for(let t=0;current.s.phase==='class'&&t<35;t++){
+  await new Promise(resolve=>setTimeout(resolve,100));current=await as(host,{})
+ }
+ assert.equal(current.s.phase,'roll');assert.deepEqual(current.s.names,start.s.names)
+ const next=await call(create('Ev'))
+ const user=await call({join:true,name:'Misafir',code:next.code})
+ const exit=await call({leave:true,code:next.code,token:user.token})
+ assert.ok(exit.left)
+ const back=await call({join:true,name:'Başka',code:next.code})
+ assert.equal(back.me,1)
+ await call({leave:true,code:next.code,token:next.token})
+ await call({code:next.code,token:back.token},/kapatıldı/)
+ console.log('HTTP kontrolleri geçti. İstek sayısı '+n)
+}
+proc.stderr.pipe(process.stderr)
+proc.stdout.once('data',()=>run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>proc.kill()))
+proc.on('exit',code=>{if(code)process.exitCode=1})

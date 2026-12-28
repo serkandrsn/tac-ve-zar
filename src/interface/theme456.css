@@ -134,15 +134,15 @@ body:not(.lobby) #panel :is(#bag,#record453,#scores,#goals){padding:0;border:0;b
 #panel #results .compare{display:none}
 #prize455 .sprite456{width:40px}
 @media(min-width:1081px){
- body:not(.lobby) #panel:not([data-page=""],[data-page=dice]){width:calc(100% + 335 * var(--u));max-width:none;z-index:3}
- body:not(.lobby):has(#panel:not([data-page=""],[data-page=dice])) aside{visibility:hidden}
- body:not(.lobby) #panel:is([data-page=finance],[data-page=tree]) #actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+
+
  body:not(.lobby) #panel[data-page=finance] #actions [data-key=loan]{grid-column:span 2}
- body:not(.lobby) #panel[data-page=fort] #actions{grid-template-columns:repeat(3,minmax(0,1fr))}
- #panel #items{grid-template-columns:repeat(3,minmax(0,1fr))}
- body:not(.lobby) #panel.compare456{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
- #panel.compare456>*{grid-column:1/-1}#panel.compare456 #record453{grid-column:1}#panel.compare456 #scores{grid-column:2}
- #panel.compare456 #ledger453{grid-template-columns:minmax(0,1fr)}
+
+
+
+
+
 }
 @media(max-width:1080px){
  body:not(.lobby){--u:.058vw;--fs:clamp(12px,1.52vw,16px);grid-template-columns:100%;padding:calc(168 * var(--u) + env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vw,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));gap:1em}

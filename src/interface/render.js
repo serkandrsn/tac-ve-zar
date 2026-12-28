@@ -2,6 +2,7 @@ function show(){
  try{render454()}finally{refreshPanels454()}
 }
 function render454(){
+ for(const id of ['alias28','pass28','icon28'])$('online').append($(id))
  $('home452').hidden=!mode
  refresh453();prizes455();clear36()
  focusBoard362()
@@ -10,7 +11,7 @@ function render454(){
  $('guide30').hidden=!!mode
  $('profile30').hidden=!!mode&&s.phase!=='end'
 
- $('online').hidden=!!mode||!location.protocol.startsWith('http')
+ $('online').hidden=true
  $('lounge').hidden=mode!=='net'
 $('pause').hidden=mode!=='local'||s.phase==='end'
 $('pause').textContent=paused?'Devam':'Duraklat'
@@ -18,7 +19,7 @@ if(mode==='local')saveMatch();if(mode==='local')$('room').textContent=maps[s.cfg
 if(paused){
  $('actions').replaceChildren()
  $('msg').textContent='Oyun duraklatıldı · Tur '+s.r
- btn('Devam et',pauseGame);btn('Kaydet ve çık',backHome)
+ btn('Devam et',pauseGame)
  return
 }
 if(cueShown361){
@@ -47,7 +48,7 @@ unmark()
 if(s.phase!=='roll'){shop='';preview='';sale={x:null,buyer:null}}
 sounds()
 const picking=!!mode&&!(mode==='local'&&s.t>=s.humans)&&s.phase==='class'&&(mode==='local'||s.ready&&me===s.t)
-document.body.className=!mode?'lobby':s.phase==='class'?'lobby picking':''
+document.body.className=!mode?'lobby':mode==='net'&&!s.ready?'lobby waiting457':s.phase==='class'?'lobby picking':''
 $('banner').hidden=!!mode;studio4(picking)
 if(open454==='bag')inventory()
 turn453()
@@ -65,55 +66,23 @@ let m=$('msg'),a=(k,l)=>btn(l,()=>send(k)),p=s.p[s.t],o=s.owners[p.pos]
 if(!mode){
 m.textContent=(profile30?profile30+' · ':'')+'Kaleni koru, bölgeleri birleştir ve tacı kazan.'
 if(confirmStart){
+ $('actions').className='front457'
  m.textContent='Yeni oyun bu moddaki eski kaydın üzerine yazılacak.'
  btn('Eski kayda dön',()=>{let c=confirmStart;startMatch(c.one,c.level,loadMatch(c.one))})
  btn('Yeni oyunu başlat',()=>startMatch(confirmStart.one,confirmStart.level))
  btn('İptal',()=>{confirmStart=null;show()});return
 }
-if(setup){
- m.textContent='Özel masa · '+config.count+' oyuncu · '+(config.count-config.bots)+' insan'
- function cycle(key,options,title){
- btn(title+' · '+options[config[key]],()=>{config[key]=(config[key]+1)%options.length;show()})
- }
- btn('Oyuncu sayısı · '+config.count,()=>{config.count=config.count%4+1;if(config.count===1)config.count=2;config.bots=Math.min(config.bots,config.count-1);show()})
- btn('Bilgisayar · '+config.bots,()=>{config.bots=(config.bots+1)%config.count;show()})
- if(config.bots)cycle('level',difficulties,'Zorluk')
- cycle('map',maps,'Harita');preview450();cycle('rule',modes,'Mod')
- let desc=document.createElement('div');desc.className='caption';desc.textContent=['18 mülk · 8 yaratık','20 mülk · 6 yaratık','14 mülk · 12 yaratık','16 mülk · Orman','12 mülk · Lav','14 mülk · Buz','18 mülk · Çöl'][config.map]+' · '+rules[config.rule]+' · Ayarları değiştirmek için dokun';$('actions').append(desc)
- btn('Bu cihazda başlat',()=>startMatch(config.count-config.bots===1,config.level))
- if(location.protocol.startsWith('http')&&config.count-config.bots>1)btn('Oda oluştur',()=>join(''))
- btn('Geri',()=>{setup=false;show()});return
-}
 if(chooser){
+ $('actions').className='front457'
  m.textContent='Zorluk seç · Her seviyede eşit altın ve aynı zar ihtimalleri'
  ;['Normal · Dengeli oynar','Kolay · Normal zar kullanır, özel vuruş yapmaz','Zor · Altı hedefi ve maliyetleri karşılaştırır'].forEach((title,n)=>btn(title,()=>startMatch(true,[1,0,2][n])))
  btn('Geri',()=>{chooser=false;show()});return
 }
-btn('Aynı cihazda oyna',()=>startMatch(false,1))
-btn('Tek oyuncu · Bilgisayara karşı',()=>{chooser=true;show()})
-btn('Özel masa · 2–4 oyuncu',()=>{setup=true;show()})
-for(let one of [true,false]){
- const data=loadMatch(one)
- if(data){
- btn((data.s.phase==='end'?'Sonuç ve rövanş':'Devam et')+' · '+(one?difficulties[data.difficulty]:data.s.p.length+' oyuncu')+' · Tur '+data.s.r+' · '+data.s.names.join(' / '),()=>startMatch(one,1,data))
- $('actions').lastChild.className='resume'
- }
-}
-if(location.protocol.startsWith('http')){
-btn('Oda oluştur',()=>join(''));let input=document.createElement('input');input.placeholder='Kod';input.maxLength=6;$('actions').append(input);btn('Katıl',()=>join(input.value.trim().toUpperCase()||'-'))
-}else $('room').textContent='ÇEVRİMDIŞI'
-return}
+home457();return}
 if(mode==='net'){
-$('room').textContent=code+' • '+s.names[me]
-$('invitebox').className=''
-if(!s.ready){
- btn(lounge.flags[me]?'Hazırlığı geri al':'Hazırım',()=>request({code,token,ready:!lounge.flags[me]}))
- m.textContent='Oda '+code+' · '+maps[s.cfg.map]+' · '+s.humans+' insan / '+s.cfg.bots+' bot · Oyuncular bekleniyor'
- let url=location.origin+'/?oda='+code
- if(['localhost','127.0.0.1'].includes(location.hostname))m.textContent+=' · Bu bağlantı yalnızca bu bilgisayarda çalışır.'
- btn('Bağlantıyı kopyala',async()=>{try{await navigator.clipboard.writeText(url);m.textContent='Bağlantı kopyalandı · Oda '+code}catch{let b=$('invitebox');b.value=url;b.className='visible';b.select()}})
- if(navigator.share)btn('Paylaş',()=>navigator.share({title:'Taç ve Zar',url}).catch(()=>{}))
- btn('Ana menü',backHome);return}}
+ $('room').textContent=code+' • '+s.names[me];$('invitebox').className=''
+ if(!s.ready){wait457();return}
+}
 if(s.move){m.textContent=s.names[s.t]+' • Hamle yapılıyor…';return}
 m.textContent=s.log
 if(s.phase==='end'){
@@ -143,7 +112,7 @@ if(s.phase==='reroll'){m.textContent='Zar '+s.die;a('keep','Koru');a('retry','Te
 if(s.phase==='auction'){m.textContent=s.names[s.t]+' · İhale #'+(s.auction.x+1)+' · Lider '+(s.names[s.auction.best]||'—');if(p.g>=bid(s))a('bid','Teklif '+bid(s));a('fold','Çekil');return}
 if(s.phase==='class'||s.phase==='perk'){
  let pick=s.phase==='class'
- m.textContent=pick?s.names[s.t]+' · Bir kart seç, ardından adını ve görünümünü ayarla.':s.log
+ m.textContent=pick?s.names[s.t]+(mode==='net'?' · Bir kart seç, ardından görünümünü ayarla.':' · Bir kart seç, ardından adını ve görünümünü ayarla.'):s.log
  for(let n of pick?roles.map((_,n)=>n):s.options){
   let parts=pick?[roles[n],traits[n]]:talents[n].split(' · ')
   if(pick)btn(parts[0],()=>select401(n,true));else a('perk'+n,parts[0])
@@ -203,28 +172,34 @@ if(!f.cast&&p.ready<=s.r&&p.g>=140&&!f.pending)a('cast',skills[p.role]+' · 140'
 }
 }
 async function api(data,epoch){
+let v
+if(offline457)v=await offlineRequest457(data)
+else{
 let r=await fetch('/api',{method:'POST',signal:AbortSignal.timeout(9000),body:JSON.stringify(data)})
-if(!r.ok){if(data.join)$('online').open=true;throw Error(await r.text())}
-let v=await r.json();if(epoch!==epoch452)return;$('err').textContent=''
-if(v.token){$('pass28').value='';token=v.token;code=v.code;me=v.me;mode='net';setup=false;try{sessionStorage.setItem('tz1-'+code,token)}catch{}history.replaceState({},'','/?oda='+code)}
-lounge=v.lobby
- if(v.rev>rev){clockDelta=v.now-Date.now();s=v.s;rev=v.rev;show()}
+if(!r.ok)throw Error(await r.text())
+v=await r.json()}
+if(epoch!==epoch452)return
+if(data.join||data.edit||data.ready!==undefined||data.start||$('err').textContent.startsWith('Bağlantı kesildi'))$('err').textContent=''
+if(v.token){$('pass28').value='';token=v.token;code=v.code;me=v.me;mode='net';setup=false;try{sessionStorage.setItem('tz1-'+code,token)}catch{}if(!offline457)history.replaceState({},'','/?oda='+code)}
+me=v.me
+ const refresh=mode==='net'&&!s.ready&&lounge&&String(lounge.away)!==String(v.lobby.away)
+ lounge=v.lobby
+ if(data.edit?.key==='password')$('pass28').value=''
+ if(v.rev>rev){clockDelta=v.now-Date.now();s=v.s;rev=v.rev;show()}else if(refresh)show()
  updateLobby(v.now)}
 async function request(data,epoch=epoch452){
 if(epoch!==epoch452)return
-if(locked){if(data.k||data.join||data.chat||data.ready!==undefined)setTimeout(()=>request(data,epoch),80);return}locked=true
-try{await api(data,epoch)}catch(e){if(epoch!==epoch452)return;$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{if(epoch!==epoch452)return;locked=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
-function join(id){let saved;try{saved=sessionStorage.getItem('tz1-'+id)}catch{}request({join:true,code:id,token:saved,cfg:setup?config:undefined,password:$('pass28').value,name:$('alias28').value,icon:$('icon28').selectedIndex,seconds:Number($('time28').value)})}
+if(locked){if(data.k||data.join||data.edit||data.start||data.chat||data.ready!==undefined)setTimeout(()=>request(data,epoch),80);return}locked=true
+try{await api(data,epoch)}catch(e){if(epoch!==epoch452)return;if(mode==='net'&&['Oda bulunamadı veya kapatıldı.','Oturum geçersiz.'].includes(e.message))backHome();$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{if(epoch!==epoch452)return;locked=false;if(data.join)pending457=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
+function join(id){let saved;try{saved=sessionStorage.getItem('tz1-'+id)}catch{}request({join:true,code:id,token:saved,password:$('pass28').value,name:$('alias28').value,icon:$('icon28').selectedIndex,seconds:Number($('time28').value)})}
 function send(k){if(paused||cue361())return;if(mode==='local'){playAction(s,s.t,k);show()}else request({code,token,k,rev})}
 show()
-let lastPoll=0;let invite=new URLSearchParams(location.search).get('oda');if(location.protocol.startsWith('http')){
+let lastPoll=0;let invite=new URLSearchParams(location.search).get('oda');if(offline457||location.protocol.startsWith('http')){
  const say=chat=>{if(chat.trim()&&(!watching456(s,me)||s.phase==='end'))request({code,token,chat})}
  $('form28').onsubmit=e=>{e.preventDefault();say($('text28').value);$('text28').value=''}
  for(let emoji of ['👍','🎲','⚔️','😂','🤝','🏆']){let b=document.createElement('button');b.textContent=emoji;b.onclick=()=>say(emoji);$('emoji28').append(b)}
- if(invite){
- $('online').open=true
- let b=document.createElement('button');b.textContent='Davete katıl · '+invite.slice(0,6);b.onclick=()=>join(invite);$('invite28').append(b)
- try{if(sessionStorage.getItem('tz1-'+invite))join(invite)}catch{}
+ if(invite&&!offline457){
+ try{if(sessionStorage.getItem('tz1-'+invite))enter457(invite)}catch{}
  }
 }
 setInterval(()=>{if(paused)return
