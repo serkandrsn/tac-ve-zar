@@ -86,7 +86,7 @@ function chest361(c,age,still){
  rect(-6,-21,12,11,ink);rect(-5,-20,10,9,gold);rect(-1,-18,3,5,ink)
  if(reveal>0){
  ctx.globalAlpha=reveal
- for(let j=0;j<16;j++){
+ for(let j=0;j<8+6*tier(p.n);j++){
  let a=j*2.4,r=26+(still?0:(age*.024+j*7)%32)
  rect(Math.cos(a)*r,-19+Math.sin(a)*r*.62,2,2,j%2?rarity:gold)
  }

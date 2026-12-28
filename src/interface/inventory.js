@@ -53,7 +53,7 @@ function inventory(){
  const info=t=>part402(list,'div',t,'wide402')
  info(cue361()?'Olay tamamlanınca işlemler açılacak.':p.down456?'Canlanana kadar yalnızca izleyebilirsin.':p.out?'Elendi · İzleyici':mine?'Kuşanmak için eşyayı seç.':'Sıra sende değilken çantadaki eşyaları satabilir veya geliştirebilirsin. Kuşanmak için kendi zar sıranı bekle.')
  info('🪙 '+p.g+' altın  ·  '+traits[p.role]+' • '+(p.lvl===8?'En yüksek seviye':p.xp+'/100 deneyim'))
- info('🐾 '+(p.pet<0?'Yoldaş seçilmedi':pets[p.pet]+' · '+benefits[p.pet])+' | '+(p.runes.map(n=>runes[n]).join(' + ')||'Rün yok')+' '+(combos[combo(p)]||''))
+ info('🐾 '+(p.pet<0?'Yoldaş seçilmedi':pets[p.pet]+' · Sv '+pet500(p)+' · '+['3. vuruş +'+(6+4*pet500(p)),'Zafer +'+(10+10*pet500(p))+' can','Tur +'+(10+10*pet500(p))+' altın'][p.pet])+' | '+(p.runes.map(n=>runes[n]).join(' + ')||'Rün yok')+' '+(combos[combo(p)]||''))
  function action(parent,key,label,enabled){
  let button=part402(parent,'button',label)
  button.disabled=!enabled
@@ -111,6 +111,7 @@ function inventory(){
  for(const v of p.pack.filter(v=>v.on===equipped).sort((a,b)=>a.slot-b.slot||strength(b)-strength(a))){
  const id=p.pack.indexOf(v)
  const row=tile(v.slot,v.rank,sets[v.set]+' '+slots[v.slot],stat452(v),v.set)
+ if(v.rank===4)part402(row,'small','✦ '+myth500[v.slot])
  if(v.gem!=null)part402(row,'span','◆ '+jewels[v.gem],'coin402')
  if(v.curse)part402(row,'span','☠ −3 can/tur','curse402')
  part402(row,'small',ranks[v.rank]+' · Geliştirme '+v.plus+'/5')
@@ -134,7 +135,7 @@ function inventory(){
  title.textContent+=' · '+count
  if(!count)info(equipped?'Henüz eşya kuşanılmadı.':'Çanta boş.')
  }
- info('Temel ekipman ve set donanımı birlikte kullanılabilir. İki aynı set parçası +4 hasar · Toplam +'+setPower(p))
+ info('Temel ekipman ve set donanımı birlikte kullanılabilir. 2 parça +4 · 3 av gücü +%15 · 4 ateş +14/3. vuruş · Toplam +'+setPower(p))
  for(let n of p.artifacts||[])info('💎 '+relicText(n))
  if(p.perks.length)part402(list,'h3','✦ Yetenekler','head402 wide402')
  for(let n of p.perks)part402(list,'div','✦ '+talents[n],'stat402')

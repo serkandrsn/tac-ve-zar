@@ -69,7 +69,7 @@ btn(shop==='dice'?'▴ Özel zar':'⚄ Özel zar',()=>{preview='';shop=shop==='d
 link('fort','Kale · Sv '+fort(p))
 
  link('store','Mağaza');link('land','Bölgeler')
- link('trade','Diplomasi')
+ link('trade','Diplomasi');link('smith','⚒ Demirci · '+(p.ore||0)+' ◆')
 
 
 
@@ -77,6 +77,9 @@ link('fort','Kale · Sv '+fort(p))
  link('tree','Yetenek ağacı · '+branches[p.role]+' · '+(points455(p))+' puan')
  let openRune=p.runes.length<Math.min(2,p.lvl-1)
  link('pet','Yoldaş & Rün'+(p.pet<0||openRune?' ✦':''))
+ if(['smith','fort','land','tree','pet','trade'].includes(shop))vault500(p)
+ if(!shop&&catch500(s,s.t))offer('rescue','Dönüş görevi · 3 turda av +220 / kayıp 60',true)
+ if(!shop&&p.rescue>0)line('Av görevi · '+(p.rescue-1)+'. tur sonuna kadar')
  if(shop==='path'||shop==='tree'){
  line('✦ Ustalık '+mastery(p)+'/5 · '+ult[p.role]+' · '+ultimateInfo[p.role]+' · Ustalık 3, maçta bir kez')
  if(p.path!=null)line(pathText(p,p.path))
@@ -111,7 +114,7 @@ link('fort','Kale · Sv '+fort(p))
  })
  }
 
- if(!shop&&s.raid)offer('raid','Dünya bossu · Gölge Titanı · '+s.raid.hp+' can · Katıl',!p.sent)
+ if(!shop&&s.raid)offer('raid','Gölge Titanı · Evre '+stage500(s.raid)+' · '+s.raid.hp+' can · Karşılık en çok '+[0,3,7,12][stage500(s.raid)]+' · Katıl',!p.sent)
  if(!shop&&p.perks.includes(69))offer('lucky','Şanslı zar',s.r>=(p.lucky||0))
  if(shop==='tree'){
  heading403('✦ Dağıtılabilir puan · '+(points455(p)))
@@ -139,6 +142,7 @@ link('fort','Kale · Sv '+fort(p))
    if(id===s.t||v.out||v.down456)return
    if(truce(s,s.t,id))line(s.names[id]+' · '+s.pacts[pair(s.t,id)]+'. tur sonuna kadar')
    else {
+ offer('peace-'+id,s.names[id]+' · 90 altın ver, 3 tur barış öner',!s.offered&&p.g>=90)
  offer('pact'+id,s.names[id]+' · Barış teklif et',!s.offered)
  offer('ally'+id,s.names[id]+' · İttifak · Tur başına +15 altın, +3 can',!s.offered)
  }
@@ -165,7 +169,7 @@ link('fort','Kale · Sv '+fort(p))
  if(shop==='pet'){
   heading403('🐾 Yoldaş seçimi');line('Ücretsiz seçimler maç boyunca geçerlidir.')
   if(p.pet<0)pets.forEach((pet,n)=>offer('pet'+n,pet+' · '+benefits[n],true))
-  else line(['🐺','🦅','🦊'][p.pet]+' '+pets[p.pet]+' · '+benefits[p.pet]);heading403('◆ Rünler · '+p.runes.length+'/2')
+  heading403('◆ Rünler · '+p.runes.length+'/2')
   for(let n of p.runes)line(['🔥','❄','⚡'][n]+' '+runes[n]+' · '+powers[n])
   if(openRune)runes.forEach((r,n)=>{
    if(!p.runes.includes(n)){

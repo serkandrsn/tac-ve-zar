@@ -114,7 +114,7 @@ function map457(a,c,edit){
  select457(row,'Harita',maps,c.map,edit&&((v)=>edit('map',v)))
  select457(row,'Mod',modes,c.rule,edit&&((v)=>edit('rule',v)))
  const desc=part402(a,'section','','mode457')
- part402(desc,'strong',modes[c.rule]);part402(desc,'span',rules[c.rule])
+ part402(desc,'strong',modes[c.rule]);part402(desc,'span',rules[c.rule]);if(c.rounds)part402(desc,'small','Özel tur sınırı · '+c.rounds)
  part402(desc,'small',maps[c.map]+' · '+[18,20,14,16,12,14,18][c.map]+' mülk · '+[8,6,12,10,14,12,8][c.map]+' yaratık')
 }
 function wait457(){
@@ -166,6 +166,9 @@ function wait457(){
  part402(a,'h3',host?'Oda ayarları':'Oda ayarları · Sadece görüntüleme')
  map457(a,c,edit)
  const settings=part402(a,'div','','settings457')
+ for(const [key,title,initial] of [['gold','Başlangıç altını',400],['rounds','Tur sınırı',0],['loss','Ölümde altın kaybı',20],['rest','Bekleme süresi',2],['events','Dünya olayları',2]]){
+ const values=rules500[key];select457(settings,title,values.map(v=>key==='loss'?'%'+v:key==='rounds'&&!v?'Moda göre':key==='events'?(v?v+' turda bir':'Kapalı'):key==='gold'?v+' altın':v+' tur'),c[key]??initial,host?v=>edit(key,v):null,values)
+ }
  select457(settings,'Hamle süresi',['Sınırsız','30 sn','60 sn','90 sn'],c.seconds,host?(v)=>edit('seconds',v):null,[0,30,60,90])
  if(host){
   const pass=part402(settings,'div','','pass457')

@@ -1,10 +1,10 @@
 function drawPose4(g,r,m,n,worn=[]){
  const f=n/frames4[m],v=n/(frames4[m]-1),a=f*Math.PI*2
  const stride=m===1||m===2,run=m===2,cast=m===6,win=m===7
- const swing=m===3?[0,-.3,-.65,-.88,-.42,.45,1,.91,.55,.14][n]:0
- const fall=m===5?v:0,hit=m===4?[.35,1,.6,.17][n]:0
+ const swing=m===3?[1,4,6].includes(r)?[0,.18,.32,.3,.19,-.4,-.24,.08,.11,0][n]:[2,5,7,9].includes(r)?[0,-.14,-.28,-.45,-.55,.12,.74,.72,.41,.2][n]:[0,-.3,-.65,-.88,-.42,.45,1,.91,.55,.14][n]:0
+ const fall=m===5?v*v*(3-2*v):0,hit=m===4?[.35,1,.6,.17][n]:0
  const lift=win?Math.sin(Math.PI*v)*6:cast?Math.sin(Math.PI*v)*5:stride?Math.abs(Math.sin(a))*(run?4:2):1+Math.sin(a)
- const X=34+(run?4:0)+swing*5-hit*5-fall*6,Y=43-lift+fall*16
+ const X=34+(run?4:0)+swing*5-hit*5-fall*6,Y=43-lift+fall*12
  const dark='#170f25',steel='#89a2bb',white='#fff6df',gold='#ffbd45',skin='#ffc28a',c=tint4[r],light=hues36[r]
  function box(x,y,w,h,k){g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)}
  function stroke(x,y,u,w,k,s=1){
@@ -103,7 +103,7 @@ if(r===5){for(let j=0;j<3;j++){stroke(X-11-j*2,Y-7,X-15-j*2,Y-18,gold,1);box(X-1
  if(r===2||r===9||r===6){box(hx-9,hy-10,2,1,gold);box(hx+1,hy-12,1,2,white);box(hx+3,hy-10,1,1,gold)}
  if(helm){box(hx-7,hy-3,3,9,steel);box(hx-7,hy-2,1,7,white)}
  for(let side of [-1,1]){
- if(side===1)plate450(g,worn,X,Y)
+ if(side===1){plate450(g,worn,X,Y);if(worn[1]){const steel=metals450[worn[1]-1];for(const d of [-1,1]){box(X+d*8-3,Y-9,7,4,steel);box(X+d*8-2,Y-9,4,1,white)}if(worn[1]>=3)jewel(X,Y-3,2,steel)}}
  const front=side===1,up=cast||win?Math.sin(v*2.6)*12+4:0
  let hand=X+side*10+(front?7*swing:0)+(stride?side*Math.sin(a)*7:0)
  let y=Y-2-up+(front?swing*5:0)+Math.cos(a)*1.4
@@ -140,6 +140,7 @@ if(r===5){for(let j=0;j<3;j++){stroke(X-11-j*2,Y-7,X-15-j*2,Y-18,gold,1);box(X-1
  const ang450=.32+swing*1.06+(stride?.18*Math.sin(a):0),tip=hand+Math.sin(ang450)*20,ty=y-Math.cos(ang450)*20;let tone=metals450[worn[0]-1]
  if([0,4,8].includes(r))stroke(hand,y,hand+(tip-hand)*.75,y+(ty-y)*.75,tone,1)
  else jewel(tip,ty,2,tone)
+ if(worn[0]>=3){stroke(hand-4,y+1,hand+4,y-2,tone,2);if(worn[0]===5)jewel(tip,ty,2,'#fc7eff')}
  }
  jewel(hand,y,2,worn[3]?metals450[worn[3]-1]:skin);if(front)box(hand-1,y-1,2,1,white)
  }
@@ -179,6 +180,12 @@ function hero(x,y,i,z,player=s.p[i],walk=0,phase=null,face=null){
  if(hue)ctx.filter='hue-rotate('+hue+'deg)'
  ctx.drawImage(cv,n*80,0,80,72,-size*.47,-size*.91,size*80/72,size)
  ctx.restore()
+ if(player.pack&&z>=2){
+ const gear=gear450(player),rare=gear.includes(5),scale=size/72
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
+ if(rare){ctx.strokeStyle='#ff98f2';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-3,22,5,0,0,7);ctx.stroke();for(let a=0;a<6;a++){const u=still420()?a/6:(now/1400+a/6)%1;rect(Math.cos(a*2)*21,-4-49*u,2,3,'#fed8ff')}}
+ if(player.pet>=0&&m!==5&&z!==5){const lv=pet500(player),c=['#bfd7ec','#ff9947','#d96e37'][player.pet],h=still420()?0:Math.sin(now/170)*2;ctx.translate(-24,-10+h);ctx.scale(.7+lv*.14,.7+lv*.14);for(const d of [-1,1]){rect(d*6-2,-8,4,9,c);if(player.pet===1)rect(d*10-4,-4+h,9,4,c)}rect(-7,-4,14,11,c);rect(-4,0,2,3,'#120d24');rect(2,0,2,3,'#120d24');rect(-2,4,4,2,'#fff3c2');if(lv>1)rect(-7,7,14,2,lv===3?gold:'#78e1ff');if(lv===3)rect(-2,-9,4,5,gold)}
+ ctx.restore()}
  rect(x-size*.12,y,size*.24,1.5,colors[i])
 }
 

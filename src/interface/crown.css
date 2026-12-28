@@ -1,0 +1,21 @@
+#panel #actions .vault500{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px;width:100%;min-width:0;align-items:start}
+#panel #actions .vault500:empty{display:none}
+#panel #actions .vault500 .block500{display:flex;flex-direction:column;gap:7px;background:linear-gradient(155deg,#253849,#131c28);border:1px solid #9f8157;border-radius:8px;padding:11px;color:#f5f1e8;min-width:0;font:500 14px/1.4 system-ui;overflow-wrap:anywhere;text-align:left}
+#panel #actions .vault500 details.block500{display:block}
+.block500 summary,.block500 strong{color:#ffdf98;cursor:pointer;font-weight:700}
+#panel #actions .vault500 :is(button,select){display:block;box-sizing:border-box;max-width:100%;width:100%;min-width:0;min-height:37px;height:auto;aspect-ratio:auto;padding:7px 9px;border:1px solid #ad8957;border-radius:6px;background:linear-gradient(#36495a,#1a2632);color:#fff5d8;font:600 14px/1.35 system-ui;white-space:normal;text-align:left;margin:3px 0}
+.block500 option{background:#1c2836;color:white}
+.block500 small{font-size:13px;color:#d5e4ea}
+.block500 .line500{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.line500 label{min-width:0}
+#panel #actions .vault500 button:enabled:hover{border-color:#ffdc80;background:#66482c}
+#panel #actions .vault500 button:disabled{opacity:.62}
+#panel #actions .finale500{grid-template-columns:1fr}
+.finale500 canvas{width:100%;height:auto;max-width:100%}
+#panel #actions [data-market=smith]{color:#ffdc9e}
+#panel .piece452[data-rank="4"]{border-color:#fb9bed;box-shadow:inset 0 0 18px #bc53ff66}
+@media(prefers-reduced-motion:no-preference){.finale500{animation:reveal500 .65s ease-out}@keyframes reveal500{from{opacity:0;transform:translateY(12px)}}}
+@media(max-width:680px){#panel #actions .vault500 :is(button,select){min-height:44px}#panel #actions .vault500{grid-template-columns:1fr}}
+body.lobby #actions.front457 button:focus-visible,body.picking button:focus-visible{outline:2px solid #ffde89;outline-offset:2px}
+body.lobby #actions.front457 button:hover{border-color:#f3ce80}
+body.picking #studio4{box-shadow:inset 0 0 25px #0004,0 3px 10px #0005}

@@ -20,7 +20,7 @@ function noiseHit362(hz,len,level=.085,delay=0){
  source.buffer=noise362;filter.type='bandpass';filter.frequency.value=Math.min(1950,hz);filter.Q.value=1.1
  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(Math.min(.044,level*.25),at+.014)
  gain.gain.exponentialRampToValueAtTime(.0001,at+len)
- source.connect(filter);filter.connect(gain);gain.connect(ac.destination)
+ source.connect(filter);filter.connect(gain);gain.connect(mix480())
  play362(source,gain,at,len)
 }
 function eventSound362(kind){
@@ -65,7 +65,7 @@ function effect(start,end,duration,shape='triangle',offset=0){
  const osc=ac.createOscillator(),vol=ac.createGain(),a=ac.currentTime+offset
  osc.type=shape==='sine'?'sine':'triangle';start=Math.min(1500,start);end=Math.min(1650,end);osc.frequency.setValueAtTime(start,a);osc.frequency.exponentialRampToValueAtTime(end,a+duration)
  vol.gain.setValueAtTime(.001,a);vol.gain.linearRampToValueAtTime(.026,a+.013);vol.gain.exponentialRampToValueAtTime(.0001,a+duration)
- osc.connect(vol);vol.connect(ac.destination);play362(osc,vol,a,duration)
+ osc.connect(vol);vol.connect(mix480());play362(osc,vol,a,duration)
 }
 document.addEventListener('click',unlock,true)
 $('sound').onclick=()=>{
@@ -75,3 +75,6 @@ $('sound').onclick=()=>{
 
 
 let cueShown361=false,heard361=''
+
+var bus480,owner480
+function mix480(){if(!ac.createDynamicsCompressor)return ac.destination;if(owner480!==ac){owner480=ac;bus480=ac.createDynamicsCompressor();bus480.threshold.value=-17;bus480.ratio.value=5;bus480.attack.value=.005;bus480.release.value=.19;bus480.connect(ac.destination)}return bus480}

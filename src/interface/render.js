@@ -1,5 +1,5 @@
 function show(){
- try{render454()}finally{refreshPanels454()}
+ try{render454();if(song30&&song30.scene500!==scene500())music30()}finally{refreshPanels454()}
 }
 function render454(){
  for(const id of ['alias28','pass28','icon28'])$('online').append($(id))
@@ -86,6 +86,7 @@ if(mode==='net'){
 if(s.move){m.textContent=s.names[s.t]+' • Hamle yapılıyor…';return}
 m.textContent=s.log
 if(s.phase==='end'){
+ if(real456())result500()
  m.textContent=(s.winner<0?'Berabere':'♛ '+s.names[s.winner]+' kazandı')+' · '+s.reason
  if(mode==='local')btn('Rövanş · Yeni tahta',()=>{for(let n=0;n<s.humans;n++)act(s,n,'again');show()})
  else if(s.votes[me])m.textContent+=' · Rakibin yanıtı bekleniyor'
@@ -101,6 +102,7 @@ if(s.phase==='gate'){
 if(s.phase==='depth'){
  let d=s.run
  m.textContent='Zindan · '+d.depth+'/5  ◆  Hazine '+d.gold+' altın · '+(d.last||s.log)
+ if(d.shop&&p.g>=85&&p.pack.length<12)a('underground','Yeraltı tüccarı · Nadir eşya 85 altın')
  a('deeper','Kat '+(d.depth+1)+(d.depth===4?' · Son boss':' · Keşfet'))
  if(!d.detour&&d.depth<4)a('detour','Gizli mahzen · Güçlü düşman, ek altın şansı')
  a('leave','Ayrıl · '+d.gold+' altın al')
@@ -109,7 +111,7 @@ if(s.phase==='chance'&&s.deal==='curse'){m.textContent=sites.mezarlık;a('safe',
 if(s.phase==='chance'&&s.deal){let market=s.deal==='market';m.textContent=sites[market?'kara borsa':'kumarhane'];if(p.g>=(market?80:60))a('risk',market?'Satın al':'Şansını dene');a('safe','Geç');return}
 if(s.phase==='chance'){m.textContent='Kayıp sunak · %55 olasılıkla +6 kalıcı hasar, aksi halde −25 can';a('safe','80 altın al');a('risk','Risk al');return}
 if(s.phase==='reroll'){m.textContent='Zar '+s.die;a('keep','Koru');a('retry','Tekrar at');return}
-if(s.phase==='auction'){m.textContent=s.names[s.t]+' · İhale #'+(s.auction.x+1)+' · Lider '+(s.names[s.auction.best]||'—');if(p.g>=bid(s))a('bid','Teklif '+bid(s));a('fold','Çekil');return}
+if(s.phase==='auction'){m.textContent=s.names[s.t]+' · İhale '+(s.auction.lot?ranks[s.auction.lot.rank]+' '+label(s.auction.lot):'#'+(s.auction.x+1))+' · Lider '+(s.names[s.auction.best]||'—');if(p.g>=bid(s))a('bid','Teklif '+bid(s));a('fold','Çekil');return}
 if(s.phase==='class'||s.phase==='perk'){
  let pick=s.phase==='class'
  m.textContent=pick?s.names[s.t]+(mode==='net'?' · Bir kart seç, ardından görünümünü ayarla.':' · Bir kart seç, ardından adını ve görünümünü ayarla.'):s.log
@@ -141,23 +143,24 @@ if(s.phase==='roll'){
  m.textContent+=' · ⚠ #'+(hazard4(s)+1)+' '+hazards4[s.cfg.map]
  if(merchant4(s)&&p.merchant4!==s.r)m.textContent+=' · Gezgin tüccar kalede'
  if(s.climate>=0)m.textContent+=' · '+climates[s.climate]
- if(s.cfg.rule>0)m.textContent+=' · '+modes[s.cfg.rule]+' · '+(s.cfg.rule===2?complete(s,s.t)+'/2 bölge':s.cfg.rule===3?p.w+'/5 zafer':'10 tur')
+ if(s.cfg.rule>0)m.textContent+=' · '+modes[s.cfg.rule]+' · '+(s.cfg.rule===2?complete(s,s.t)+'/2 bölge':s.cfg.rule===3?p.w+'/5 zafer':limit(s)+' tur')
  if(shop==='path'&&p.path!=null)shop=''
  $('actions').className=shop?'turn351 focused351':'turn351'
  a('roll',s.names[s.t]+' • Zar at')
  $('actions').lastChild.className='roll451';$('actions').lastChild.disabled=!!preview
 market(p,a)}
 if(s.phase==='ev'){
- if(!o&&s.p.filter(v=>!v.out&&!v.down456).length>1)a('auction','Açık artırma başlat')
+ 
 let d=s.zones[p.pos],other=s.regions[d].find(x=>x!==p.pos)
 m.textContent+=' · Bölge '+districts[d]+' · Diğer mülk #'+(other+1)+' · '+(s.owners[other]?s.names[s.owners[other].i]:'Boş')
 if(o&&o.i!==s.t){a('pay','Kira öde · '+rent(s,p.pos));a('battle','Ele geçir')}
-else{if(p.g>=landCost(s,p.pos)&&(!o||!o.loan&&o.l<5))a('buy',o?'Yükselt · 180':'Satın al · '+landCost(s,p.pos));a('pass','Geç')}}
+else{if(p.g>=landCost(s,p.pos)&&(!o||!o.loan&&o.l<5))a('buy',o?'Yükselt · 180':'Satın al · '+landCost(s,p.pos));a('pass',!o&&s.p.filter(v=>!v.out&&!v.down456).length>1?'Geç ve ihaleye aç':'Geç')}}
 if(s.phase==='kristal'){a('hp','Can +25');a('atk','Saldırı +5');a('cash','Altın +220')}
 if(s.f){
  let f=s.f
- m.textContent=(f.clone?'Klon savaşı · Gerçek rakip etkilenmez':f.boss?(f.category||'Boss')+' · '+f.labels[f.target]:f.type.toUpperCase())+' • '+(f.x&&f.y?'Sırayla saldırı.':'Savaş sona erdi.')
+ m.textContent=(f.clone?'Klon savaşı · Gerçek rakip etkilenmez':f.boss?(f.category||'Boss')+' · '+f.labels[f.target]:(f.species>=0?f.category+' · '+f.labels[f.target]:f.type.toUpperCase()))+' • '+(f.x&&f.y?'Sırayla saldırı.':'Savaş sona erdi.')
  if(!f.x||!f.y)return
+ if(f.boss&&f.hits[1]%3===2)m.textContent+=' · Sıradaki boss darbesi '+bossMove480(f,s.r).title
  if(f.pending||f.hit){btn(f.pending?'Özel vuruş sırada':'Özel vuruş kullanıldı',()=>{});$('actions').firstChild.disabled=true}
  else {
  a('skill','★ Özel vuruş · '+impact(s,true,true)+' temel hasar · '+COST+' altın')
@@ -176,8 +179,9 @@ let v
 if(offline457)v=await offlineRequest457(data)
 else{
 let r=await fetch('/api',{method:'POST',signal:AbortSignal.timeout(9000),body:JSON.stringify(data)})
-if(!r.ok)throw Error(await r.text())
-v=await r.json()}
+if(!r.ok)throw Error(r.status>=500||r.status===404?'Oda sunucusuna erişilemiyor.':(await r.text()).slice(0,135))
+if(r.headers?.get&&!r.headers.get('content-type')?.includes('application/json'))throw Error('Oda sunucusu bulunamadı. Bu site için /api bağlantısı gerekli.')
+v=await r.json();failures480=0}
 if(epoch!==epoch452)return
 if(data.join||data.edit||data.ready!==undefined||data.start||$('err').textContent.startsWith('Bağlantı kesildi'))$('err').textContent=''
 if(v.token){$('pass28').value='';token=v.token;code=v.code;me=v.me;mode='net';setup=false;try{sessionStorage.setItem('tz1-'+code,token)}catch{}if(!offline457)history.replaceState({},'','/?oda='+code)}
@@ -190,10 +194,12 @@ me=v.me
 async function request(data,epoch=epoch452){
 if(epoch!==epoch452)return
 if(locked){if(data.k||data.join||data.edit||data.start||data.chat||data.ready!==undefined)setTimeout(()=>request(data,epoch),80);return}locked=true
-try{await api(data,epoch)}catch(e){if(epoch!==epoch452)return;if(mode==='net'&&['Oda bulunamadı veya kapatıldı.','Oturum geçersiz.'].includes(e.message))backHome();$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{if(epoch!==epoch452)return;locked=false;if(data.join)pending457=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
+try{await api(data,epoch)}catch(e){if(epoch!==epoch452)return;if(mode==="net"&&(e.name==="TypeError"||e.name==="TimeoutError"))failures480=Math.min(4,failures480+1);if(mode==='net'&&['Oda bulunamadı veya kapatıldı.','Oturum geçersiz.'].includes(e.message))backHome();$('err').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'Bağlantı kesildi · Yeniden deneniyor…':e.message}finally{if(epoch!==epoch452)return;locked=false;if(data.join)pending457=false;if(data.k?.startsWith('class')&&posting401){posting401=false;$('pick4').disabled=false}}}
 function join(id){let saved;try{saved=sessionStorage.getItem('tz1-'+id)}catch{}request({join:true,code:id,token:saved,password:$('pass28').value,name:$('alias28').value,icon:$('icon28').selectedIndex,seconds:Number($('time28').value)})}
 function send(k){if(paused||cue361())return;if(mode==='local'){playAction(s,s.t,k);show()}else request({code,token,k,rev})}
 show()
+let failures480=0
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',()=>{failures480=0;lastPoll=0})
 let lastPoll=0;let invite=new URLSearchParams(location.search).get('oda');if(offline457||location.protocol.startsWith('http')){
  const say=chat=>{if(chat.trim()&&(!watching456(s,me)||s.phase==='end'))request({code,token,chat})}
  $('form28').onsubmit=e=>{e.preventDefault();say($('text28').value);$('text28').value=''}
@@ -208,7 +214,7 @@ setInterval(()=>{if(paused)return
  if(mode==='local'&&s.t>=s.humans&&Date.now()>=aiTime){
  let k=computer(s,difficulty);if(k){send(k);return}
 }
-if(mode==='net'){if(Date.now()-lastPoll>=(document.hidden?4000:s.f||s.move||cue361()?150:600)){lastPoll=Date.now();request({code,token,rev})}}else if(mode==='local'&&Date.now()>=(s.move||s.f)?.at)send('tick')},200)
+if(mode==='net'){if(Date.now()-lastPoll>=(failures480?500*2**failures480:document.hidden?4000:s.f||s.move||cue361()?150:600)){lastPoll=Date.now();request({code,token,rev})}}else if(mode==='local'&&Date.now()>=(s.move||s.f)?.at)send('tick')},200)
 
 let prevFrame362=-Infinity
 function render362(t){
@@ -231,7 +237,7 @@ function draw401(t){
  return
  }
  const moving=s.move||s.f||cue361()||s.phase==='end'&&Date.now()-winTime359<1600
- const interval=!mode?83:moving?32:mobile362.matches?90:62
+ const interval=low500?(moving?50:125):!mode?83:moving?32:mobile362.matches?90:62
  if(t-prevFrame362<interval)return
  prevFrame362=t;paint()
 }

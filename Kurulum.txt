@@ -1,0 +1,7 @@
+Taç ve Zar v5.0.0
+Tek dosya için TacVeZar-v500.html dosyasını açın. Statik sitenizde index.html olarak kullanabilirsiniz. Çevrimiçi oda için aynı sitenin /api yoluna bu sürümün sunucusu gerekir. Eski sunucuyla yeni istemciyi karıştırmayın.
+
+Node.js 24 ile node server.cjs çalıştırın. Varsayılan adres http://127.0.0.1:8080. Sunucu sağlayıcınız gerektirirse HOST=0.0.0.0 ve PORT değişkenlerini ayarlayın. Ana dizini ve /api yolunu aynı sunucuya yönlendirin. Tek Node işlemi kullanın. Oda verileri bellektedir, yeniden başlatınca sıfırlanır. Güncellemeden önce açık maçları bitirin. Profiller tarayıcıda tutulur.
+
+Kaynak değiştirildiğinde node build.cjs çalıştırın. Kısa test için node smoke500.cjs kullanın.
+İsteğe bağlı Worker çıktısı için node cloud480.js ../worker500 çalıştırın. DB adlı D1 bağlantısı ve drizzle klasöründeki tablo gerekir. Var olan rooms480 tablosunu tekrar oluşturmayın. İnternete yükleme otomatik değildir.

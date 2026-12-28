@@ -5,7 +5,7 @@ let s=game(),mode='',token='',code='',me=-1,rev=-1,locked=false
 const mobile362=matchMedia('(max-width:850px), (pointer:coarse)')
 let res362=0,deck362=null
 function setRes362(){
- const scale=mobile362.matches?2:3
+ const scale=low500?(mobile362.matches?1:2):mobile362.matches?2:3
  if(scale===res362)return
  res362=scale;deck362=null
  const board=surface36

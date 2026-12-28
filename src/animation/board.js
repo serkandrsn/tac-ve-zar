@@ -43,7 +43,7 @@ if(mode&&s.move&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const {zoom,cx,cy}=followCamera(ms,s.die,s.p[s.t].pos)
  ctx.translate(144,117);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy)
 }
-if(painted407()){grounds407(t);if(!s.cfg.map)air420(t);regionFX450(t);light420(t)}else valley(t,!!s.f);weather30(t)
+if(painted407()){grounds407(t);if(!s.cfg.map){air420(t);valley480(t)}regionFX450(t);light420(t)}else valley(t,!!s.f);weather30(t)
 let dist=Math.min(s.die,Math.max(0,(ms-SPIN)/STEP)),n=Math.floor(dist),frac=dist-n
 if(s.phase==='end'){
  const win=s.winner
@@ -152,6 +152,7 @@ for(let i of drawOrder){
  if(o&&tile==="ev")flag450(x,y,o,t)
  if(o)for(let a=0;a<o.l;a++)rect(x-8+a*3.5,y+6,3,2,gold)
  if(occupied&&tile!=="kale")ctx.restore()
+ estate480(tile,x,y,id,o,i,t,occupied)
  if(route&&route.spots.includes(i)){
  borderDiamond(x,y,'#6bffff')
  rect(x+2,y-11,10,10,'#153756');ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.fillStyle='#bafff7';ctx.fillText(d,x+7,y-3)
@@ -227,6 +228,7 @@ if(f){
  rect(0,12,288,1,gold);rect(0,210,288,1,gold)
  ctx.fillStyle=gold;ctx.textAlign='center';ctx.font='bold 16px Georgia'
  ctx.fillText(f.labels[f.target],144,188,235)
+ ctx.font='bold 9px system-ui';ctx.fillStyle='#ffc596';ctx.fillText('III  ·  '+bossMove480(f,s.r).title,144,202,235)
  ctx.restore()
  }
  }
@@ -277,7 +279,7 @@ for(let i of drawOrder){
 }
 function monster404(i){
  let id=s.beasts[i]
- return s.tiles[i]==='canavar'&&night4(s)&&id<3?((s.r+i)%3===0?7:5):id
+ return s.tiles[i]==='canavar'&&shade455(s,i)?((s.r+i)%3===0?7:5):id
 }
 // Stone, rim, inlay, glint and side wall.
 const themes404={

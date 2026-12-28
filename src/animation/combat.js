@@ -86,7 +86,7 @@ function arena(f){
   }else hero(Math.round(x+offset),166,i,4)
   ctx.restore()
  }
- combatFX4(f,e,u)
+ combatFX4(f,e,u);battle480(f,e,u)
  if(e?.critical&&u<.8){
  ctx.save();ctx.globalAlpha=1-u/.8
  for(let j=0;j<16;j++){

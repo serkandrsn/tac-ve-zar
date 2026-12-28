@@ -42,6 +42,7 @@ function roomService457(auth){
  }
  function configure(r,c){
   const {key,value,index}=c
+  check(typeof key==='string')
   if(key==='count'){
    check([2,3,4].includes(value))
    check(!r.seats.slice(value).some(Boolean),'Önce son koltuğu boşalt.')
@@ -65,15 +66,17 @@ function roomService457(auth){
     r.seats[index]={name,bot:true,level:value.level,ready:true}
    }
   }else{
-   check(['map','rule','seconds'].includes(key)&&({map:[0,1,2,3,4,5,6],rule:[0,1,2,3],seconds:[0,30,60,90]})[key].includes(value))
+   check((Object.hasOwn(rules500,key)&&rules500[key].includes(value))||['map','rule','seconds'].includes(key)&&({map:[0,1,2,3,4,5,6],rule:[0,1,2,3],seconds:[0,30,60,90]})[key].includes(value))
    r.cfg[key]=value
   }
   changed(r)
  }
  function handle(data){
+  check(data&&typeof data==='object'&&typeof data.code==='string'&&(!data.token||typeof data.token==='string')&&(!data.join||data.join===true))
   let {join,token,code,k,rev,password='',name,icon,chat,ready,edit,start,leave,version}=data
   check(typeof password==='string'&&password.length<=40)
   if(join&&code===''){
+   check(rooms.size<500,'Oda kapasitesi doldu.')
    nick(name)
    do{code=auth.code()}while(rooms.has(code))
    rooms.set(code,{s:game(),cfg:{map:0,rule:0,seconds:60},seats:[null,null],chat:[],version:0,rev:0,last:now(),aiTime:0})
@@ -126,5 +129,5 @@ function roomService457(auth){
   const lobby={seats,config:r.cfg,version:r.version,protected:!!r.secret,flags:seats.map(p=>!!p?.ready),icons:seats.map(p=>p?.icon),away:seats.map(p=>!!p?.away),chat:r.chat,seconds:r.cfg.seconds,until:r.until}
   return {now:now(),code,me,token:join?token:undefined,rev:r.rev,s:rev===r.rev&&!join?undefined:s,lobby}
  }
- return {handle,tick}
+ return {handle,tick,rooms}
 }

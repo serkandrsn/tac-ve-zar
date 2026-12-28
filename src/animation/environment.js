@@ -1,4 +1,4 @@
-const still420=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+const still420=()=>!!low500||matchMedia('(prefers-reduced-motion: reduce)').matches
 function disk420(x,y,w,h,c){
  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,7);ctx.fillStyle=c;ctx.fill()
 }

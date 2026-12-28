@@ -156,6 +156,12 @@ function beast(x,y,id,z,attack=1){
  if(king){gem(-16,-13+k,7,8,B,'#52265e');bar(-16,-19+k,-16,-7+k,2,A);bar(-21,-14+k,-11,-14+k,2,A);gem(-16,-14+k,2,3,D,I)}
  if(demon){gem(0,Y-7,3,4,D,R);box(-1,Y-9,2,5,A);spike(0,Y+9,0,Y+15,2,D)}
  }
+ for(const d of [-1,1]){
+ if(rock||dragon){bar(7*d,Y-5,11*d,Y-10,2,lo);bar(8*d,Y-6,11*d,Y-10,1,hi)}
+ if(spider)gem(d*6,Y-3,2,2,lo,eye)
+ if(bone||king)box(d*6,-18+k,2,2,A)
+ if(demon)bar(d*9,Y-3,d*13,Y-7,1,hi)
+ }
  bestiary402.set(key,cv)
  }
  ctx.save();ctx.imageSmoothingEnabled=false
