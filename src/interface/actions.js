@@ -1,6 +1,6 @@
 function forecast(key){
- const p=s.p[s.t],cost=key.startsWith('pick')?180:80
- let ns=key==='short'?[1,2,3]:key==='long'?[4,5,6]:[Number(key[4])]
+ const p=s.p[s.t],cost=die6(s,p).cost
+ let ns=key==='short'?[1,2,3]:[4,5,6]
  return {cost,ns,spots:ns.map(n=>(p.pos+n)%42)}
 }
 function prediction(x){
@@ -51,7 +51,7 @@ function market(p,a){
  function offer(k,l,ok){a(k,l);let b=$('actions').lastChild;b.disabled=!ok;if(b.dataset){b.dataset.key=k;b.dataset.label=l}if(shop==='store')product453(b,k,l);else style451(b,k,l)}
  function line(txt){let el=document.createElement('div');el.className='caption';el.textContent=txt;$('actions').append(el)}
 btn(shop==='dice'?'▴ Özel zar':'⚄ Özel zar',()=>{preview='';shop=shop==='dice'?'':'dice';show()})
- $('actions').lastChild.className='special453'
+ $('actions').lastChild.className='special453';$('actions').lastChild.setAttribute?.('aria-expanded',String(shop==='dice'))
  if(!shop){
  const group=part402($('actions'),'div','','stances453')
  ;['⚖ Dengeli','⚔ Hücum','🛡 Savunma'].forEach((text,n)=>{
@@ -110,7 +110,7 @@ link('fort','Kale · Sv '+fort(p))
  fortPlans.forEach(([name,l,c,desc],n)=>{
  let pre={5:4,7:6,8:2}[n],title=name+' · '+desc
  if(built(p,n))line('✓ '+title)
- else offer('plan'+n,title+' · '+c+' altın / Sv '+l+(pre!=null?' + '+fortPlans[pre][0]:''),allowed(p,n))
+ else offer('plan'+n,title+' · '+planCost6(p,n)+' altın / Sv '+l+(pre!=null?' + '+fortPlans[pre][0]:''),allowed(p,n))
  })
  }
 
@@ -140,7 +140,11 @@ link('fort','Kale · Sv '+fort(p))
   line('Bu tur ve sonraki iki tur boyunca düello, kuşatma, mülk savaşı ve kira yok. Klonlar etkilenmez.')
   s.p.forEach((v,id)=>{
    if(id===s.t||v.out||v.down456)return
-   if(truce(s,s.t,id))line(s.names[id]+' · '+s.pacts[pair(s.t,id)]+'. tur sonuna kadar')
+   if(truce(s,s.t,id)){
+ const end=s.pacts[pair(s.t,id)]
+ line(s.names[id]+' · '+end+'. tur sonuna kadar')
+ if(end<limit(s))offer('extend6-'+id,s.names[id]+' · 120 altın ver, '+Math.min(limit(s),end+2)+'. tura kadar uzatmayı öner',!s.offered&&p.g>=120)
+ }
    else {
  offer('peace-'+id,s.names[id]+' · 90 altın ver, 3 tur barış öner',!s.offered&&p.g>=90)
  offer('pact'+id,s.names[id]+' · Barış teklif et',!s.offered)
@@ -162,7 +166,7 @@ link('fort','Kale · Sv '+fort(p))
  s.p.forEach((v,n)=>{if(n!==s.t&&!v.out&&!v.down456)btn((sale.buyer===n?'✓ ':'')+s.names[n]+' · '+v.g,()=>{sale.buyer=n;show()})})
  if(sale.buyer!==null&&sale.buyer!==s.t&&s.p[sale.buyer]){
  line('Teklif göndermek için fiyat seç')
- for(let cost of [120,180,240,360,480])offer('sell-'+sale.x+'-'+sale.buyer+'-'+cost,cost+' altın',s.p[sale.buyer].g>=cost)
+ for(let cost of [120,180,240,360,480,720,960])offer('sell-'+sale.x+'-'+sale.buyer+'-'+cost,cost+' altın',s.p[sale.buyer].g>=cost)
  for(let [y,v] of Object.entries(s.owners))if(v.i===sale.buyer&&!v.loan)offer('swap-m-'+sale.x+'-'+sale.buyer+'-'+y,'Takas · #'+(+y+1)+' Sv '+v.l,true)
  }}}
  }
@@ -193,12 +197,12 @@ link('fort','Kale · Sv '+fort(p))
   $('actions').classList?.toggle('dice451',true)
   function option(key,title){
    btn(title,()=>{preview=key;show()})
-   let b=$('actions').lastChild;b.className=(key===preview?'chosen':'dieChoice')+(key.startsWith('pick')?' pip451':' range451');b.setAttribute?.('aria-pressed',String(key===preview))
+   let b=$('actions').lastChild;b.className=(key===preview?'chosen':'dieChoice')+' range451';b.setAttribute?.('aria-pressed',String(key===preview))
   }
-  option('short','Kısa · 1–3 · 80');option('long','Uzun · 4–6 · 80')
-  line('⚄ Seçimli zar · 180 altın')
-  for(let n=1;n<=6;n++)option('pick'+n,String(n))
-  if(preview){
+  const fee=die6(s,p)
+  line(fee.wait?'Tekrar kullanım · '+(s.r+fee.wait)+'. tur':'Her '+fee.gap+' turda bir · Tur ve altına göre fiyat')
+  for(const [key,text] of [['short','Kısa · 1–3'],['long','Uzun · 4–6']]){option(key,text+' · '+fee.cost+' altın');$('actions').lastChild.disabled=!!fee.wait}
+  if(!fee.wait&&['short','long'].includes(preview)){
    let {ns,spots,cost}=forecast(preview)
    spots.forEach((x,j)=>line(ns[j]+' adım · '+prediction(x)))
    offer(preview,p.g<cost?(cost-p.g)+' altın eksik':'Onayla · '+cost+' altın → Kalan '+(p.g-cost),p.g>=cost)

@@ -74,7 +74,7 @@ function panel30(title){
  let d=$('book30');d.replaceChildren()
  const add=(tag,text,fn)=>{let el=document.createElement(tag);el.textContent=text;if(fn)el.onclick=fn;d.append(el);return el}
  add('button','Kapat',()=>d.close()).style.float='right'
- add('small','TAÇ VE ZAR   /   5.0.0');add('h2',title)
+ add('small','TAÇ VE ZAR   /   6.1.0');add('h2',title)
  if(!d.open)d.showModal()
  return add
 }
@@ -114,7 +114,7 @@ function profilePage30(){
 function lesson30(stage=0){
  const add=panel30('Eğitim  '+(stage+1)+' / 4')
  let data=[
- ['Zar ve hareket','Boş bir ev üç kare ileride. 400 altının var. Hedefe kesin ulaşmak için hangi zarı seçersin?','Normal zar','Seçimli zar · 3','Normal zar rastgele gelir. Seçimli zar 180 altın tutar.'],
+ ['Zar ve hareket','Boş bir ev üç kare ileride. 340 altının var. Üç gelme olasılığını artırmak için hangi zarı seçersin?','Normal zar','Kısa zar · 1–3','İlk turda kısa zar 120 altın. Üç gelme şansın 1/3.'],
  ['İlk mülk','Üç adım attın. Kalan 220 altınla bu kareden ileride kira almak istiyorsun.','Evi satın al · 180','Geç','Geçersen mülk boş kalır. Satın alırsan 40 altının kalır.'],
  ['Savaş','Sonraki turda 170 altının var. Canavarın 20 canı kaldı. Normal darben 12, özel darben 24 hasar veriyor. Tek vuruşta bitir.','Özel vuruş · 140','Normal darbe','12 hasar yetmez. Özel vuruşun ardından 30 altının kalır.'],
  ['Klon arenası','Arena karesinde rakibinin klonunu yendin. Gerçek rakibine ne olur?','Kalesine döner','Konumu ve canı korunur','Klon gerçek rakibin kopyasıdır. Hasarı gerçek oyuncuya geçmez.']
@@ -173,7 +173,7 @@ function inspect4(n){
  if(img.asset401!==id){img.asset401=id;img.src=files[id]}
  img.alt=roles[r]
  $('heroName4').textContent=roles[r]+' · '+arms36[r]
- $('heroDesc4').textContent=traits[r]+' · '+paths500[r][0]+' · '+paths500[r][1]+' · '+ult[r]+' · '+ultimateInfo[r]
+ $('heroDesc4').textContent=heroStats6(r)+' · '+traits[r]+' · '+paths500[r][0]+' · '+paths500[r][1]+' · '+ult[r]+' · '+ultimateInfo[r]
  img.style.filter='hue-rotate('+75*($('skin4').selectedIndex||0)+'deg)'
  $('details401').hidden=!picked401
  mark401()

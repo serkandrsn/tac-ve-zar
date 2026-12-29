@@ -1,6 +1,6 @@
 const fs=require('fs'),dest=process.argv[2]
 if(!dest)throw Error('Hedef dizin gerekli')
-const html=fs.readFileSync('TacVeZar-v500.html','utf8'),engine=html.split('<script id="engine">')[1].split('</script>')[0]
+const html=fs.readFileSync('TacVeZar-v610.html','utf8'),engine=html.split('<script id="engine">')[1].split('</script>')[0]
 fs.mkdirSync(dest+'/dist/server',{recursive:true})
 fs.mkdirSync(dest+'/drizzle/meta',{recursive:true})
 fs.writeFileSync(dest+'/dist/server/index.js',engine+'\n'+fs.readFileSync('src/cloud.mjs','utf8')+'\nconst html480='+JSON.stringify(html))

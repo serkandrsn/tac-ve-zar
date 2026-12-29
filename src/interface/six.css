@@ -1,0 +1,13 @@
+body #panel #goalRows .player402{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px;box-sizing:border-box}
+#goalRows .player402>:is(h3,.badges402),#goalRows .task402 button{grid-column:1/-1}
+body #panel #goals #goalRows .task402{padding:9px;border:1px solid #86582888;border-radius:8px;background:#fff5d98a;grid-template-columns:minmax(0,1fr) auto;align-content:start;min-width:0;overflow-wrap:anywhere}
+body #panel #goals #goalRows .task402.prize454{border:2px solid #92601b;background:#ffefb7}
+#panel #goalRows .task402>*{min-width:0;max-width:100%}
+body:not(.lobby) #panel :is(#actions button.active351,#jump402 button.chosen454,#actions button.special453[aria-expanded=true]){flex-wrap:wrap;gap:4px 8px;height:auto;outline:1px solid #f2cf83;outline-offset:-2px;cursor:pointer;box-shadow:0 0 10px #efb55255}
+body:not(.lobby) #panel #jump402 button.chosen454[aria-expanded=true]::after,#panel :is(.active351,.special453[aria-expanded=true])::after{content:"⌃  Tekrar dokun ve kapat";display:block;position:static;inset:auto;background:none;transform:none;padding:0;flex-basis:100%;font:600 max(12px,.65em)/1.4 system-ui;color:#ffe0a4;text-align:center;text-shadow:0 1px 3px #000}
+#panel #actions.dice451 .range451{grid-column:span 3;min-width:0;white-space:normal}
+#panel #actions.dice451 .caption{grid-column:1/-1}
+@media(max-width:680px),(pointer:coarse){body #panel :is(#actions,#jump402,#goalRows) button{touch-action:manipulation;min-height:44px!important}body #panel #goals #goalRows .task402{grid-template-columns:minmax(0,1fr);padding:6px}body #panel #goalRows .player402{padding:4px;gap:5px}}
+
+body:not(.lobby) #panel #actions.turn351.dice451 button:is(.roll451,.special453,.range451){grid-column:span 3!important;min-width:0;min-height:44px!important;overflow-wrap:normal;white-space:normal;line-height:1.22}
+body:not(.lobby) #panel #actions.turn351.dice451 button.special453::after{font-size:12px}

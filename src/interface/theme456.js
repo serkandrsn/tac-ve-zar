@@ -1,7 +1,7 @@
 // Reference sheets, in export order. All coordinates are in the original 2048 × 1152 space.
 const dom456=typeof window!=='undefined'&&!!document.documentElement?.style&&typeof document.createElement('canvas').toDataURL==='function'
 function real456(){return dom456}
-const refs456=['{{binary:design/d0.webp}}','{{binary:design/d1.webp}}','{{binary:design/d2.webp}}','{{binary:design/d3.webp}}']
+const refs456=[null,'{{binary:design/d1.webp}}','{{binary:design/d2.webp}}','{{binary:design/d3.webp}}']
 function sprite456(page,x,y,w,h){
  const node=document.createElement('i')
  node.className='sprite456';node.setAttribute('aria-hidden','true')
@@ -12,14 +12,14 @@ function sprite456(page,x,y,w,h){
 // x, y, width, height, horizontal and vertical caps, blank column and blank row.
 // Extract the four original corners and repeat only the text-free edge pixels.
 const skins456=[
- {outer:[30,30,1988,1092,150,150,320,300,32]},
+ {},
  {board:[78,182,896,906,61,62,212,500,13],history:[1677,164,313,932,25,25,1850,465,7],
   blue:[998,225,322,131,14,14,1190,253,6],red:[1334,225,322,131,14,14,1490,253,6],
   banner:[1013,435,628,73,40,12,1055],turn:[282,156,486,77,58,13,341],
   button:[1017,670,304,40,11,8,1302],roll:[1015,519,304,51,14,10,1056],
   neutral:[1016,586,200,55,12,10,1047],attack:[1229,586,197,55,12,10,1252],guard:[1439,586,198,55,12,10,1458],
   boss:[1332,818,307,53,10,9,1630],exit:[1565,172,90,36,10,8,1575]},
- {paper:[105,773,430,77,15,11,503],frame:[78,219,932,407,42,41,231,370,7],tab:[383,190,322,66,69,11,454],info:[1282,729,445,43,33,7,1316]},
+ {outer:[30,30,1988,1092,150,150,320,300,32],paper:[105,773,430,77,15,11,503],frame:[78,219,932,407,42,41,231,370,7],tab:[383,190,322,66,69,11,454],info:[1282,729,445,43,33,7,1316]},
  {wide:[265,170,562,59,83,9,350],dark:[81,197,930,416,33,32,140,380,6],skill:[1062,390,210,92,10,10,1069],select:[553,325,434,118,15,14,583]}
 ]
 const castles456=[]
@@ -68,9 +68,7 @@ function atlas456(d){
  pic.src='data:image/webp;base64,'+refs456[d]
 }
 if(real456()){
- for(let d=0;d<4;d++)atlas456(d)
- const gallery=$('myths456')
- gallery.onclick=()=>gallery.close()
+ for(let d=1;d<4;d++)atlas456(d)
  const map=document.createElement('div');map.id='map456'
  surface36.before(map);map.append(surface36);part402(map,'div','','').id='ribbon456'
  const title=document.querySelector('main>header h1')
@@ -78,12 +76,10 @@ if(real456()){
 }
 const icons456={finance:[1027,677,26,25],fort:[1344,677,24,25],store:[1027,725,25,26],land:[1343,726,25,25],trade:[1027,775,25,26],tree:[1343,775,25,25],pet:[1027,831,25,25],raid:[1342,825,28,32],quest402:[1027,886,26,26],gear402:[1342,885,27,27],records453:[1027,935,26,26],scores454:[1342,934,26,26],dice:[1430,531,26,26],roll:[1102,531,28,28]}
 const arts456={firm:[118,373,54,54],invest:[341,371,52,57],insure:[562,370,52,57],lend:[781,376,57,48],loan:[120,527,57,62],fort:[1080,356,68,74],plan0:[1390,355,46,77],plan1:[1676,356,62,73],plan2:[1080,482,68,66],plan4:[1379,474,68,80],plan5:[1674,478,70,70],small:[120,782,54,57],big:[120,782,54,57],chest:[120,921,56,56],sword:[565,920,58,56],wall:[117,1006,59,60],chart:[569,1007,48,58]}
-const myth456={'Silah':[90,393],'Zırh':[497,344],'Kolye':[852,345],'Kalkan':[1207,346],'Asa':[1564,398]}
 function equipment456(slot,rank){
- const myth=rank===4&&myth456[slots[slot]]
  const [x,y]=[[116,879],[415,879],[712,879],[116,986],[415,986]][slot]
- const el=myth?sprite456(0,myth[0],346,myth[1],504):sprite456(3,x,y,39,40)
- el.classList.add(myth?'myth456':'gear456')
+ const el=sprite456(3,x,y,39,40)
+ el.classList.add('gear456')
  return el
 }
 function player456(p,i,box){
@@ -134,6 +130,10 @@ function product456(b,section){
 function decorate456(){
  if(!real456())return
  const a=$('actions'),panel=$('panel')
+ for(const b of document.querySelectorAll('#actions [aria-expanded],#jump402 [aria-expanded]')){
+  if(b.getAttribute('aria-expanded')==='true')b.title='Tekrar dokun ve kapat'
+  else b.removeAttribute('title')
+ }
  const quick=open454==='scores'||open454==='record453'
  const page=paused?'':shop||open454
  panel.dataset.page=page
@@ -141,7 +141,6 @@ function decorate456(){
  panel.classList.toggle('compare456',quick)
  $('scores').hidden=!quick
  document.querySelectorAll('#form28 input,#form28 button,#emoji28 button').forEach(el=>el.disabled=!!(mode==='net'&&s.phase!=='end'&&watching456(s,me)))
- if($('myths456').open&&open454!=='bag')$('myths456').close()
  if(!mode||s.phase==='class'){if($('settings455').querySelector('i')){$('settings455').textContent='⚙';$('home452').textContent='⏏ Çıkış';$('sound').querySelector('i')?.remove()}return}
  if(quick&&$('scores').parentElement===$('panel'))$('record453').after($('scores'))
  if(quick){
@@ -169,6 +168,7 @@ function decorate456(){
  for(const b of a.querySelectorAll('[data-market]'))label456(b,b.dataset.market,b.textContent.replace(/^[▴▾] /,'').replace('Yetenek ağacı','Yetenek Ağacı'))
  label456(a.querySelector('.roll451'),'roll',s.names[s.t]+' · Zar At')
  label456(a.querySelector('.special453'),'dice','Özel Zar')
+ feedbackFrame610(stats,a,page)
  for(const id of Object.keys(pages454)){
  const b=$(id)
  label456(b,id,id==='records453'?'İstatistikler & Puan Tablosu':b.textContent.replace(/^⚑ /,''))

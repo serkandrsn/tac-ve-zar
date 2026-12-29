@@ -1,4 +1,4 @@
-const metals450=['#c78250','#80d6ff','#d697ff','#ffd358','#71ffe2']
+const metals450=['#c78250','#80d6ff','#d697ff','#ffd358']
 function gear450(player){
  let a=player.worn||[],key=[0,1,2,3,4].map(i=>i<2&&a[i]>=0?tier(a[i]):0)
  for(let piece of player.pack||[])if(piece.on)key[piece.slot]=Math.max(key[piece.slot],piece.rank+1)

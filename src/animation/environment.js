@@ -1,6 +1,30 @@
-const still420=()=>!!low500||matchMedia('(prefers-reduced-motion: reduce)').matches
+const quiet610=matchMedia('(prefers-reduced-motion: reduce)')
+const still420=()=>!!low500||quiet610.matches
 function disk420(x,y,w,h,c){
  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,7);ctx.fillStyle=c;ctx.fill()
+}
+// Painted valley only. Keep the light behind the stones, labels and pawns.
+function clearing610(t){
+ if(!mode||s.cfg.map||s.f||s.move||s.phase!=='roll'||still420())return
+ ctx.save()
+ const drift=7*Math.sin(t*.26),night=night4(s)
+ if(!night){
+  for(let j=0;j<3;j++){
+   const x=155+j*15+drift,y=111+16*Math.sin(t*.16+j)
+   ctx.globalAlpha=.038+.017*Math.sin(t*.42+j)
+   polygon([[x,-72],[x+4,-72],[x-49,y],[x-61,y]],'#fff4ba')
+   disk420(x-55,y,10,4,'#fff4ba')
+  }
+ }
+ for(let j=0;j<(mobile362.matches?4:8);j++){
+  const u=(t*.091+j*.618)%1,glow=Math.sin(Math.PI*u)
+  const x=144+(j%2?1:-1)*(35+j*3)+4*Math.sin(t*.8+j*4)+drift
+  const y=148+(j*29)%47-44*u+2*Math.sin(j+t)
+  ctx.globalAlpha=glow*glow*(night?.9:.6)
+  disk420(x,y,2.4,2.4,night?'#c9ff862e':'#ffef9325')
+  disk420(x,y,.65,.86,night?'#e3ffa3':'#fffbc5')
+ }
+ ctx.restore()
 }
 function roots420(i,x,y,h){
  const map=s.cfg.map

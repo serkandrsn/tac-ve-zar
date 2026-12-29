@@ -13,7 +13,6 @@
 #panel #actions .finale500{grid-template-columns:1fr}
 .finale500 canvas{width:100%;height:auto;max-width:100%}
 #panel #actions [data-market=smith]{color:#ffdc9e}
-#panel .piece452[data-rank="4"]{border-color:#fb9bed;box-shadow:inset 0 0 18px #bc53ff66}
 @media(prefers-reduced-motion:no-preference){.finale500{animation:reveal500 .65s ease-out}@keyframes reveal500{from{opacity:0;transform:translateY(12px)}}}
 @media(max-width:680px){#panel #actions .vault500 :is(button,select){min-height:44px}#panel #actions .vault500{grid-template-columns:1fr}}
 body.lobby #actions.front457 button:focus-visible,body.picking button:focus-visible{outline:2px solid #ffde89;outline-offset:2px}

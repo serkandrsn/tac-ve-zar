@@ -7,6 +7,7 @@ function quality500(){
 }
 quality500()
 if(low500)setRes362()
+let temperOpen600=''
 function vault500(p){
  const box=part402($('actions'),'div','','vault500')
  const group=name=>{let node=part402(box,'section','','block500');part402(node,'strong',name);return node}
@@ -24,13 +25,16 @@ function vault500(p){
  make.onclick=()=>send('make-'+set.value+'-'+slot.value)
  opt(n,'brew','İksir hazırla · +'+(p.role===11?55:30)+' can · 2 ◆',p.ore>=2&&!s.potion&&p.hp<p.h)
  const t=group('Set ustalığı')
- part402(t,'small','2 parça +4 hasar · 3 parça canavarlara +%15 temel güç · 4 parça ek +4 ve her üçüncü darbede +14 ateş')
+ part402(t,'small','2 parça +4 hasar · 3 parça canavarlara +%15 temel güç · 4 parça ek +4 ve her üçüncü darbede +14 ateş · 5 parça her vuruşta 3 hasar engeller')
  sets.forEach((name,id)=>{let count=active(p).filter(v=>v.set===id).length;if(count)part402(t,'span',name+' · '+count+'/5')})
  p.pack.forEach((v,id)=>{
  const fold=part402(box,'details','','block500')
  part402(fold,'summary',ranks[v.rank]+' · '+label(v)+(v.on?' ✓':''))
- if(v.rank===4)part402(fold,'b',myth500[v.slot])
- else opt(fold,'temper-'+id,ranks[v.rank+1]+' yap · '+(3+v.rank*2)+' ◆ + 100 altın',p.ore>=3+v.rank*2&&p.g>=100)
+ const key=[s.uid,s.t,s.r,id,v.set,v.slot].join('/')
+ if(temperOpen600===key)fold.open=true
+ fold.ontoggle=()=>{if(fold.isConnected){if(fold.open)temperOpen600=key;else if(temperOpen600===key)temperOpen600=''}}
+ if(v.rank<ranks.length-1)opt(fold,'temper-'+id,ranks[v.rank+1]+' yap · '+(3+v.rank*2)+' ◆ + '+temperCost600(v)+' altın',p.ore>=3+v.rank*2&&p.g>=temperCost600(v))
+ else part402(fold,'small','En yüksek nadirlik')
  if(!v.on)opt(fold,'scrap-'+id,'Erit · +'+(2+v.rank+v.plus)+' ◆ · Eşya tüketilir')
  })
  }

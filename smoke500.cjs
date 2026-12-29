@@ -1,12 +1,12 @@
 const fs=require('fs'),assert=require('node:assert/strict')
-const html=fs.readFileSync('TacVeZar-v500.html','utf8')
+const html=fs.readFileSync('TacVeZar-v610.html','utf8')
 const {game,act,computer,roomService457}=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return {game,act,computer,roomService457}')()
 let seed=42
 Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const t=game({gold:600,rounds:15}),p=t.p[0]
 act(t,0,'class0');act(t,1,'class5');p.ore=20;p.lvl=3
 for(const k of ['make-2-3','temper-0','focus-0','ascend','keep-1'])act(t,0,k)
-assert.equal(p.pack[0].rank,2);assert.equal(p.keep,1);assert(p.master500);assert.equal(p.g,245)
+assert.equal(p.pack[0].rank,2);assert.equal(p.keep,1);assert(p.master500);assert.equal(p.g,185)
 t.r=3;act(t,0,'lot');act(t,0,'bid');act(t,1,'fold');assert.equal(p.pack.length,2)
 for(let rule=0;rule<4;rule++){
  const s=game({rule,count:2+rule%3,rest:rule,loss:10*rule,rounds:10})

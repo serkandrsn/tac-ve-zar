@@ -1,5 +1,5 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
-const html=fs.readFileSync(__dirname+'/TacVeZar-v500.html','utf8')
+const html=fs.readFileSync(__dirname+'/TacVeZar-v610.html','utf8')
 const create=Function(html.split('<script id="engine">')[1].split('</script>')[0]+';return roomService457')()
 const rooms=create({
  code:()=>crypto.randomBytes(3).toString('hex').toUpperCase(),
@@ -24,4 +24,4 @@ http.createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json')
   res.end(JSON.stringify(response))
  }catch(e){fail(e.constructor===Error?e.message:'Geçersiz istek.')}
-}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v5.0.0 hazır'))
+}).listen(Number(process.env.PORT)||8080,process.env.HOST||'127.0.0.1',()=>console.log('Taç ve Zar v6.1.0 hazır'))

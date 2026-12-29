@@ -82,9 +82,6 @@ body:not(.lobby) #panel #actions .sprite456,body:not(.lobby) #panel #jump402 .sp
  #panel .front457 .seat457 :is(input,select){font-size:15px;padding:5px}
  body.lobby #panel #actions.room457 .seat457 button{padding:6px}
 }
-#panel #items .piece452:not(.open457) .zoom457{display:none!important}
-#panel #items .piece452 .zoom457{order:3;grid-column:1/-1}
-#panel #items .piece452 .myth456{cursor:pointer}
 body:not(.lobby) #panel #tools30:has(#profile30[hidden]){display:none}
 body.lobby #panel #actions.front457 input{text-transform:none}
 body.lobby #panel #actions.front457 #code457{text-transform:uppercase}
@@ -103,4 +100,4 @@ body:not(.lobby) #panel #actions .land454 header{position:static}
  body:not(.lobby) #tools456 #settings455{justify-self:end;width:40px}
 }
 
-#banner{position:relative}#version480{position:absolute;right:2%;bottom:4%;background:#101820de;border:1px solid #937546;border-radius:5px;font:600 12px/1.6 system-ui;color:#ffe3a8;padding:0 7px}.piece452[data-rank='3']{box-shadow:inset 0 0 12px #ac53ff45}.piece452[data-rank='4']{box-shadow:inset 0 0 14px #ffd16355}@media(pointer:coarse){#panel #actions .card456{min-height:44px}}
+#banner{position:relative}#version480{position:absolute;right:2%;bottom:4%;background:#101820de;border:1px solid #937546;border-radius:5px;font:600 12px/1.6 system-ui;color:#ffe3a8;padding:0 7px}.piece452[data-rank='3']{box-shadow:inset 0 0 12px #ac53ff45}@media(pointer:coarse){#panel #actions .card456{min-height:44px}}

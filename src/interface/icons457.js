@@ -7,7 +7,7 @@ function loadIcons457(page,img){
  waiting457[page]=[]
 }
 function clean457(node,page,x,y,w,h){
- if(!page||page===1&&w>40||page===3&&w>=39)return
+ if(!page||page===1&&w>40)return
  if(!sources457[page]){(waiting457[page]??=[]).push([node,page,x,y,w,h]);return}
  const key=[page,x,y,w,h].join('-')
  if(!icons457.has(key)){
@@ -24,13 +24,24 @@ function clean457(node,page,x,y,w,h){
    if(seen[n])continue
    seen[n]=1
    const d=Math.hypot(...bg.map((b,j)=>a[n*4+j]-b))
-   if(d>54)continue
-   a[n*4+3]=Math.max(0,Math.min(255,(d-23)*8.3))
-   if(d>40)continue
+   if(d>64)continue
+   a[n*4+3]=Math.max(0,Math.min(255,(d-31)*7.73))
+   if(d>46)continue
    if(n%w)stack.push(n-1)
    if(n%w<w-1)stack.push(n+1)
    if(n>=w)stack.push(n-w)
    if(n<w*(h-1))stack.push(n+w)
+  }
+  // Clear only isolated flecks at the edge, never holes inside an icon.
+  for(let n=0;n<w*h;n++){
+   const col=n%w,row=Math.floor(n/w)
+   if(col>1&&row>1&&col<w-2&&row<h-2)continue
+   let count=0
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(col+dx<0||col+dx>=w||row+dy<0||row+dy>=h)continue
+    if(a[4*(n+dx+dy*w)+3]>95)count++
+   }
+   if(count<=1)a[4*n+3]=0
   }
   g.putImageData(image,0,0)
   icons457.set(key,'url('+c.toDataURL()+')')

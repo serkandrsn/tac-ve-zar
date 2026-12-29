@@ -31,6 +31,8 @@ Array.from($('filters').children).forEach((b,n)=>{
  b.classList.toggle('selected',!n)
  b.onclick=()=>{filter=n;seen=-1;for(let x of $('filters').children)x.classList.toggle('selected',x===b);journal()}
 })
+const opened600=new Set()
+let gearOwner600=''
 let viewer452=-1,last452=''
 function inventory(){
  const turn=s.uid+'-'+s.t
@@ -43,7 +45,9 @@ function inventory(){
  const mine=!p.down456&&index===s.t&&s.phase==='roll'&&!p.out&&!cue361()&&!paused
  const manage=!watching456(s,index)&&!p.out&&!['end','trade','auction'].includes(s.phase)&&!cue361()
  $('bagtitle').textContent=s.names[index]+' · 🎒 Envanter · Ekipman ('+p.bag.length+'/8) · Donanım '+p.pack.length+'/12'
- const list=$('items');list.replaceChildren()
+ const owner=[s.uid,s.r,s.t,index,p.pack.map(v=>[v.slot,v.set,v.rank].join('-')).join(',')].join('/')
+ if(owner!==gearOwner600){opened600.clear();gearOwner600=owner}
+ const list=$('items'),scroll=list.scrollTop;list.replaceChildren()
  if(mode==='local'&&!solo&&s.humans>1){
  const group=part402(list,'div','','wide402 owners452')
  for(let n=0;n<s.humans;n++){
@@ -71,20 +75,17 @@ function inventory(){
  for(const equipped of [true,false]){
  const title=part402(list,'h3',equipped?'✓ Kuşanılmış':'🎒 Çantada','head402 wide402')
  let count=0
- function tile(slot,rank,name,text,set=0){
+ function tile(slot,rank,name,text,set=0,key='base'+set){
  count++
  const row=part402(list,'section','','tile402 piece452')
  if(row.dataset){row.dataset.slot=slot;row.dataset.rank=rank;row.style.setProperty?.('--accent456',metals450[rank])}
  if(!row.dataset)row.style.borderLeft='4px solid '+metals450[rank]
  const image=jewel450(slot,rank,set)
  row.append(image)
- if(rank===4&&real456()){
- const zoom=part402(row,'button','Mitik ekipmanları görüntüle','zoom457')
- zoom.onclick=()=>$('myths456').showModal()
- }
  const toggle=part402(row,'strong',name);toggle.style.color=metals450[rank]
- toggle.tabIndex=0;toggle.setAttribute('role','button');toggle.setAttribute('aria-expanded','false')
- const flip=()=>{const state=row.classList.toggle('open457');toggle.setAttribute('aria-expanded',String(state));if(!state)row.querySelectorAll('details').forEach(el=>el.open=false)}
+ toggle.tabIndex=0;toggle.setAttribute('role','button');toggle.setAttribute('aria-expanded',String(opened600.has(key)))
+ if(opened600.has(key))row.classList.toggle('open457',true)
+ const flip=()=>{const state=row.classList.toggle('open457');if(state)opened600.add(key);else opened600.delete(key);toggle.setAttribute('aria-expanded',String(state));if(!state)row.querySelectorAll('details').forEach(el=>el.open=false)}
  toggle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}}
  row.onclick=e=>{if(!e.target.closest('button,details,.controls452'))flip()}
  part402(row,'span',text,'stat402')
@@ -95,37 +96,35 @@ function inventory(){
  const row=tile(armor,tier(n)-1,gear[n],'+'+value+' '+stat,n)
  part402(row,'small',slots[armor]+' · Geliştirme '+(p.improve?.[n]||0)+'/5')
  if(equipped){
- const level=p.improve?.[n]||0
+ const level=p.improve?.[n]||0,cost=gearCost600(tier(n)-1,level)
  const bar=part402(row,'div','','controls452')
  action(bar,'unwear'+armor,'Çıkar',mine)
- action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · 100',mine&&p.g>=100&&level<5)
+ action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · '+cost,mine&&p.g>=cost&&level<5)
  }
  if(!equipped){
  const alt=active(p).find(v=>v.slot===armor);delta450(row,value-(alt?armor?Math.ceil(strength(alt)/2):strength(alt):base452(p,p.worn[armor])),stat)
  const bar=part402(row,'div','','controls452')
  action(bar,'wear'+n,'Kuşan',mine)
- const level=p.improve?.[n]||0
- action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · 100',manage&&p.g>=100&&level<5)
+ const level=p.improve?.[n]||0,cost=gearCost600(tier(n)-1,level)
+ action(bar,'raise-'+n,level>=5?'En yüksek':'Geliştir · '+cost,manage&&p.g>=cost&&level<5)
  action(bar,'vendor-'+n,'Sat · '+(30+tier(n)*15+level*30),manage)
  }}
  for(const v of p.pack.filter(v=>v.on===equipped).sort((a,b)=>a.slot-b.slot||strength(b)-strength(a))){
  const id=p.pack.indexOf(v)
- const row=tile(v.slot,v.rank,sets[v.set]+' '+slots[v.slot],stat452(v),v.set)
- if(v.rank===4)part402(row,'small','✦ '+myth500[v.slot])
+ const row=tile(v.slot,v.rank,sets[v.set]+' '+slots[v.slot],stat452(v),v.set,'pack'+id)
  if(v.gem!=null)part402(row,'span','◆ '+jewels[v.gem],'coin402')
  if(v.curse)part402(row,'span','☠ −3 can/tur','curse402')
  part402(row,'small',ranks[v.rank]+' · Geliştirme '+v.plus+'/5')
  packCompare450(row,v,p)
  const bar=part402(row,'div','','controls452')
  action(bar,'put-'+id,v.on?'Çıkar':'Kuşan',mine)
- action(bar,'forge-'+id,v.plus>=5?'En yüksek':'Geliştir · 100',(v.on?mine:manage)&&p.g>=100&&v.plus<5)
+ action(bar,'forge-'+id,v.plus>=5?'En yüksek':'Geliştir · '+gearCost600(v.rank,v.plus),(v.on?mine:manage)&&p.g>=gearCost600(v.rank,v.plus)&&v.plus<5)
  if(!v.on)action(bar,'cashout-'+id,'Sat · '+price(v),manage)
  if(mine){
  const tools=part402(row,'details','','extra453')
  part402(tools,'summary','Atölye ve ticaret')
  if(v.gem==null)jewels.forEach((text,n)=>action(tools,'gem-'+id+'-'+n,text+' · 120',p.g>=120))
- let y=p.pack.findIndex(b=>canFuse(v,b))
- if(y>=0)action(tools,'fuse-'+id+'-'+y,'Birleştir · '+label(p.pack[y])+' tüket · 80',p.g>=80)
+ p.pack.forEach((b,y)=>{if(canFuse(v,b))action(tools,'fuse-'+id+'-'+y,'Birleştir → '+ranks[v.rank+1]+' · '+label(b)+' tüket · 80',p.g>=80)})
  if(!v.on)s.p.forEach((r,b)=>{if(b!==index&&!r.out&&!r.down456){
  action(tools,'give-'+id+'-'+b,s.names[b]+' · 150 teklif et',!s.traded)
  r.pack.forEach((z,j)=>{if(!z.on)action(tools,'swap-g-'+id+'-'+b+'-'+j,'Takas · '+s.names[b]+' · '+label(z),!s.traded)})}})
@@ -135,10 +134,11 @@ function inventory(){
  title.textContent+=' · '+count
  if(!count)info(equipped?'Henüz eşya kuşanılmadı.':'Çanta boş.')
  }
- info('Temel ekipman ve set donanımı birlikte kullanılabilir. 2 parça +4 · 3 av gücü +%15 · 4 ateş +14/3. vuruş · Toplam +'+setPower(p))
+ info('Aynı set · 2 parça +4 hasar · 3 av gücü +%15 · 4 ateş +14/3. vuruş · 5 alınan hasar −3 · Toplam hasar bonusu +'+setPower(p))
  for(let n of p.artifacts||[])info('💎 '+relicText(n))
  if(p.perks.length)part402(list,'h3','✦ Yetenekler','head402 wide402')
  for(let n of p.perks)part402(list,'div','✦ '+talents[n],'stat402')
+ if(scroll)list.scrollTop=scroll
 }
 
 

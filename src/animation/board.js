@@ -85,9 +85,10 @@ if(s.phase==='perk'){
  ctx.restore()
  }
 
+clearing610(t)
 let route=preview&&s.phase==='roll'?forecast(preview):null
 paintTiles362(ms)
-const lively405=!s.f&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+const lively405=!s.f&&!still420()
 for(let i of drawOrder){
  let [x,y]=point(i),o=s.owners[i],c=s.homes.includes(i)?colors[s.homes.indexOf(i)]:o?colors[o.i]:'#b46a40'
  let d=(i-s.p[s.t].pos+42)%42
@@ -180,8 +181,21 @@ for(let i of [...s.p.keys()].sort((a,b)=>(a===s.t)-(b===s.t))){if(s.p[i].down456
  if(count===2)dx=k?5:-5
  if(count>=3){dx=k%2?4:-4;dy=k<2?-3:3}
  const home=s.homes.includes(p.pos)&&(!moving||!dist)
- const px=x+dx+(home?(x<110?7:x>178?-7:0):0),py=y+dy+(home?12:0),scale=home?.78:count===1?.86:count===2?.66:.52
+ let gate=home?1:0
+ if(moving&&dist>0){
+  if(s.homes.includes(p.pos))gate=Math.max(0,1-dist)
+  if(s.homes.includes((p.pos+s.die)%42))gate=Math.max(gate,1-s.die+dist)
+ }
+ const px=x+dx+gate*(x<110?7:x>178?-7:0),py=y+dy+gate*12,scale=gate>0 ? .86-.08*gate : count===1?.86:count===2?.66:.52
  const walk=moving&&ms>=SPIN&&n<s.die
+ if(lively405&&i===s.t){
+  if(moving&&ms>=SPIN)trail610(p.pos,ms-SPIN,n,s.die,px,py,colors[i])
+  else if(s.phase==='roll'){
+   ctx.save();ctx.globalAlpha=.54+.21*Math.sin(t*1.85)
+   ctx.beginPath();ctx.ellipse(px,py,9.4*scale,4*scale,0,0,Math.PI*2)
+   ctx.strokeStyle='#ffe5a2';ctx.lineWidth=.82;ctx.stroke();ctx.restore()
+  }
+ }
  ctx.save();ctx.translate(px,py);ctx.scale(scale,scale)
  ctx.beginPath();ctx.ellipse(0,0,9,3.8,0,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill()
  ctx.beginPath();ctx.ellipse(0,0,8,2.8,0,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill()
@@ -234,6 +248,36 @@ if(f){
  }
  return
 }
+}
+// Align with the move clock, including late network frames, without particle state.
+function trail610(pos,elapsed,step,die,x,y,color){
+ if(!die)return
+ ctx.save()
+ if(step<die){
+  for(let j=1;j<=(mobile362.matches?3:5);j++){
+   const d=elapsed/STEP-j*.115
+   if(d<=0||d<1&&s.homes.includes(pos)||die-d<1&&s.homes.includes((pos+die)%42))continue
+   const [tx,ty]=trackPoint(pos,d)
+   ctx.globalAlpha=.68-j*.1
+   disk420(tx,ty,3-j*.32,1.6-j*.17,color)
+   disk420(tx,ty,.8,.5,cream)
+  }
+ }
+ if(step>0){
+  const landed=step===die,u=(elapsed-step*STEP)/(landed?PAUSE:STEP)
+  if(u>=0&&u<1){
+   const [a,b]=landed?[x,y]:trackPoint(pos,step)
+   const r=5+(landed?12:5)*u*(2-u)
+   ctx.globalAlpha=(1-u)*(landed?.9:.52)
+   ctx.beginPath();ctx.ellipse(a,b,r,r*.43,0,0,Math.PI*2)
+   ctx.strokeStyle=landed?cream:color;ctx.lineWidth=1.2-u;ctx.stroke()
+   if(landed)for(let j=0;j<(mobile362.matches?6:10);j++){
+    const angle=j*2.4,dy=(8+j%4*3)*u*(1-u)*3
+    disk420(a+r*Math.cos(angle),b+.43*r*Math.sin(angle)-dy,.65,1.05,j%3?cream:color)
+   }
+  }
+ }
+ ctx.restore()
 }
 const drawOrder=Array.from({length:42},(_,i)=>i).sort((a,b)=>point(a)[1]-point(b)[1])
 function project(col,row){

@@ -103,10 +103,21 @@ if(s.phase==='depth'){
  let d=s.run
  m.textContent='Zindan · '+d.depth+'/5  ◆  Hazine '+d.gold+' altın · '+(d.last||s.log)
  if(d.shop&&p.g>=85&&p.pack.length<12)a('underground','Yeraltı tüccarı · Nadir eşya 85 altın')
- a('deeper','Kat '+(d.depth+1)+(d.depth===4?' · Son boss':' · Keşfet'))
+ a('deeper','Kat '+(d.depth+1)+(d.depth===4?' · Son boss · '+enemies[d.boss6??7]:' · Keşfet'))
+ if(d.depth<4&&!d.secret6&&p.ore>=2)a('secret6','Gizli geçit · 2 cevher ile hazine odası')
  if(!d.detour&&d.depth<4)a('detour','Gizli mahzen · Güçlü düşman, ek altın şansı')
  a('leave','Ayrıl · '+d.gold+' altın al')
  part402($('actions'),'div','Yenilirsen hazine kaybolur. Kazandığın eşyalar sende kalır.','caption');return}
+if(s.phase==='chance'&&s.card600!=null){
+ const choices=chanceOptions600(s)
+ m.textContent=chanceNames600[s.card600]+(s.card600===7?' · Hedefteki olay çalışır, ikinci şans kartı çekilmez':s.card600===13?' · Alıcı bedeli sahibine öder':'')
+ if(!choices.length){a('card-pass','Uygun hedef yok · Devam');return}
+ const pick=part402($('actions'),'select','','choice600')
+ pick.setAttribute('aria-label',chanceNames600[s.card600])
+ pick.style.cssText='grid-column:1/-1;width:100%;max-width:100%;min-width:0;min-height:44px;font-size:16px;padding:6px;color:#fff1ce;background:#1b2936;border:1px solid #ba9862;border-radius:7px'
+ for(const row of choices)part402(pick,'option',row.text).value=row.key
+ btn('Seçimi onayla',()=>send(pick.value));return
+}
 if(s.phase==='chance'&&s.deal==='curse'){m.textContent=sites.mezarlık;a('safe','Geç');if(p.hp>15)a('risk','Lanetli eşya al');return}
 if(s.phase==='chance'&&s.deal){let market=s.deal==='market';m.textContent=sites[market?'kara borsa':'kumarhane'];if(p.g>=(market?80:60))a('risk',market?'Satın al':'Şansını dene');a('safe','Geç');return}
 if(s.phase==='chance'){m.textContent='Kayıp sunak · %55 olasılıkla +6 kalıcı hasar, aksi halde −25 can';a('safe','80 altın al');a('risk','Risk al');return}
@@ -126,8 +137,7 @@ if(s.phase==='class'||s.phase==='perk'){
   let weapon=document.createElement('span');weapon.className='weapon36';weapon.textContent=arms36[n];card.append(weapon)
   card.style.setProperty?.('--accent',hues36[n])
   let stats=document.createElement('span');stats.className='power'
-  stats.textContent=['♥ 100   ⚔ 16   🛡 0','♥ 130   ⚔ 12   🛡 1','♥ 100   ⚔ 12   🛡 0','♥ 100   ⚔ 12   🛡 0'][n]
-  if(n>=4)stats.textContent="♥ 100   ⚔ 12   🛡 0";card.append(stats)
+  const [life,power,armor]=heroes6[n];stats.textContent='♥ '+life+'   ⚔ '+power+'   🛡 '+armor;card.append(stats)
   }
   let info=document.createElement('small');info.textContent=parts[1];card.append(info)
  }
@@ -152,7 +162,7 @@ market(p,a)}
 if(s.phase==='ev'){
  
 let d=s.zones[p.pos],other=s.regions[d].find(x=>x!==p.pos)
-m.textContent+=' · Bölge '+districts[d]+' · Diğer mülk #'+(other+1)+' · '+(s.owners[other]?s.names[s.owners[other].i]:'Boş')
+if(other!=null)m.textContent+=' · Bölge '+districts[d]+' · Diğer mülk #'+(other+1)+' · '+(s.owners[other]?s.names[s.owners[other].i]:'Boş')
 if(o&&o.i!==s.t){a('pay','Kira öde · '+rent(s,p.pos));a('battle','Ele geçir')}
 else{if(p.g>=landCost(s,p.pos)&&(!o||!o.loan&&o.l<5))a('buy',o?'Yükselt · 180':'Satın al · '+landCost(s,p.pos));a('pass',!o&&s.p.filter(v=>!v.out&&!v.down456).length>1?'Geç ve ihaleye aç':'Geç')}}
 if(s.phase==='kristal'){a('hp','Can +25');a('atk','Saldırı +5');a('cash','Altın +220')}

@@ -122,9 +122,6 @@ body:not(.lobby) #panel :is(#bag,#record453,#scores,#goals){padding:0;border:0;b
 #panel #items .piece452>:not(.sprite456){grid-column:2;min-width:0;font-size:1em;line-height:1.16;text-align:left}
 #panel #items .piece452 .controls452,#panel #items .piece452 details{grid-column:1/-1}
 #panel #items .piece452 .sprite456{width:100%;grid-area:1/1/3/2}
-#panel #items .piece452:has(.myth456){grid-template-columns:minmax(0,1fr)}
-#panel #items .piece452 .myth456{grid-column:1/-1;grid-row:1;width:min(100%,10em);justify-self:center}
-#panel #items .piece452:has(.myth456)>:not(.myth456){grid-column:1}
 #panel #items .piece452 .controls452{display:flex;gap:.4em;flex-wrap:wrap;margin-top:.22em}
 #panel #items .piece452 button,#panel .owners453 button{font-size:.89em;min-height:1.85em;flex:auto;padding:.25em .6em}
 #panel #bagtitle,#panel #scoreTitle{color:#e8d093;text-align:left;font-size:1.17em;margin:.05em 0 .63em}
@@ -256,16 +253,5 @@ body:not(.lobby) #panel #actions .menu351[data-market=path]{grid-column:1/-1}
  body:not(.lobby) #tools456 :is(button,#room){padding:.28em .4em;font-size:.94em}
  #stats article{font-size:10.9px}
 }
-/* The source plate is an inspection view. The five labels describe the artwork only. */
-#myths456{padding:0;border:0;width:min(96vw,164svh);max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:96svh;margin:auto;background:#182326;overflow:auto}
-#myths456::backdrop{background:#0c101be0}
-#myths456 button{display:block;aspect-ratio:16/9;width:100%;height:auto;border:0;padding:0;margin:0;border-radius:0;box-shadow:none;cursor:zoom-out;background:var(--sheet0) center/100% 100% no-repeat}
-body:not(.lobby) #panel #items .piece452 .illustration456{grid-column:1/-1;display:grid;width:100%;justify-content:center;align-items:start;padding:0;min-height:0;border:0;box-shadow:none;background:none;cursor:zoom-in;filter:none}
-#panel #items .illustration456 .sprite456{grid-area:auto;display:block;width:2.4em}
-#panel #items .piece452 .illustration456 .myth456{width:min(10em,46vw);max-width:100%;grid-area:auto}
-#panel #items .piece452:has(.illustration456){grid-template-columns:minmax(0,1fr)}
-#panel #items .piece452:has(.illustration456)>:not(.illustration456){grid-column:1}
 @media(prefers-reduced-motion:no-preference){
- .myth456{animation:lightning456 4.8s ease-in-out infinite}
- @keyframes lightning456{0%,72%,83%,100%{filter:brightness(1)}77%{filter:brightness(1.18)}}
 }
